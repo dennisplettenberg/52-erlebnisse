@@ -153,6 +153,8 @@ dialog::backdrop{background:rgba(8,16,13,.55)}
 .sync::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:35%;background:var(--sun);opacity:0;border-radius:3px}
 .sync.on::after{opacity:1;animation:run 1.1s ease-in-out infinite alternate}
 @keyframes run{to{transform:translateX(186%)}}
+.admp{display:flex;flex-direction:column;gap:14px}.admp>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.admp b{flex:1 0 100%;font-weight:600}
+#adm .btn{padding:8px 12px;font-size:.9rem}
 #key{position:fixed;inset:0;background:var(--bg);z-index:15;display:grid;place-items:center;padding:24px}
 #key form{width:min(380px,100%);display:flex;flex-direction:column;gap:14px}
 #key p{margin:0;color:var(--muted)}
@@ -229,6 +231,14 @@ dialog::backdrop{background:rgba(8,16,13,.55)}
   <button class="btn" style="justify-content:center">Öffnen</button>
 </form></div>
 
+<dialog id="adm" aria-labelledby="a-title"><div class="dlg">
+  <div class="hd"><h3 id="a-title">Verwaltung</h3><button class="x" id="a-close" aria-label="Schließen">×</button></div>
+  <p class="pace" style="margin:0">Wähle auf der Startseite oben eine Person und setze oder entferne ihre Haken. In jedem Erlebnis kannst du alle Fotos und Kommentare löschen.</p>
+  <div><h4>Personen</h4><div id="a-people" class="admp"></div></div>
+  <div><h4>Alles zurücksetzen</h4><p class="pace" style="margin:0 0 10px">Entfernt Haken, Fotos und Kommentare. Die Bilddateien bleiben in Drive.</p>
+  <div class="people" id="a-all"></div></div>
+</div></dialog>
+
 <dialog id="lb"><img id="lb-img" alt=""></dialog>
 <canvas id="fx" popover="manual"></canvas>
 <div id="toast" role="status" popover="manual"></div>
@@ -262,6 +272,7 @@ function onTop(e){try{e.hidePopover()}catch(x){}try{e.showPopover()}catch(x){}}
 function toast(t){const e=$('toast');e.textContent=t;onTop(e);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{if(!e.classList.contains('on'))try{e.hidePopover()}catch(x){}},300)},3200)}
 function note(t){const e=$('note');e.hidden=!t;e.textContent=t||''}
 function fail(e){const c=e&&e.code;if(c==='schluessel'){askKey();return}toast(c==='netz'?'Keine Verbindung. Bitte gleich noch einmal versuchen.':c==='besetzt'?'Gerade wird gespeichert. Bitte noch einmal versuchen.':'Das hat nicht geklappt. Bitte noch einmal versuchen.')}
+const may=pid=>S.admin||pid===self;
 const newId=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 
 // --- Verbindung zum Google Script ---
@@ -279,7 +290,7 @@ async function api(tun,daten){
   }finally{clearTimeout(t);if(!--running)$('sync').classList.remove('on')}
 }
 function apply(r){
-  self=r.ich;if(!me||!r.personen.some(p=>p.id===me))me=self;
+  self=r.ich;S.admin=!!r.admin;if(!me||!r.personen.some(p=>p.id===me))me=S.admin?(r.personen[0]||{}).id:self;
   S.players=r.personen.map(p=>({id:p.id,name:p.name,emoji:p.emoji,color:/^#[0-9a-fA-F]{6}$/.test(p.color)?p.color:'#F5B700'}));
   S.checks=new Map(r.haken.map(c=>[ck(c.item,c.player),{at:c.at}]));
   S.photos=r.fotos.map(p=>({...p,asset:p.id}));S.comments=r.kommentare;ready=true;
@@ -337,6 +348,7 @@ function renderTop(){
   $('p-pace-tx').textContent=w?('Woche '+w+' von 52 – bei einem Erlebnis pro Woche wärst du bei '+w+'.').replace('wärst du',p&&p.id!==self?'wäre '+p.name:'wärst du'):'Los geht es am 1. Januar 2027.';
   const box=$('players');box.replaceChildren();
   S.players.forEach(pl=>box.append(h('button',{class:'chip','aria-pressed':String(pl.id===me),onclick:()=>{me=pl.id;renderAll()}},avatar(pl),h('span',{text:pl.name}),h('span',{class:'n',text:countOf(pl.id)+'/'+TOTAL}))));
+  if(S.admin)box.append(h('button',{class:'chip add',text:'🛠️ Verwaltung',onclick:openAdmin}));
 }
 function latestPhoto(item){let b=null;for(const p of S.photos)if(p.item===item&&(!b||p.at>b.at))b=p;return b}
 function renderList(){
@@ -376,21 +388,21 @@ function renderDetail(){
   $('detail').style.setProperty('--cat','var(--c-'+it.cat.k+')');
   $('d-no').textContent=String(it.n).padStart(2,'0');$('d-cat').textContent=it.cat.name;$('d-title').textContent=it.text;
   const pe=$('d-people');pe.replaceChildren();
-  S.players.forEach(p=>{const c=S.checks.get(ck(it.id,p.id));pe.append(h('button',{class:'pbtn','aria-pressed':String(!!c),disabled:p.id!==self,onclick:e=>toggle(it.id,p.id,e)},avatar(p),h('span',{text:p.name}),c?h('small',{text:'✓ '+fmt(c.at)}):null))});
+  S.players.forEach(p=>{const c=S.checks.get(ck(it.id,p.id));pe.append(h('button',{class:'pbtn','aria-pressed':String(!!c),disabled:!may(p.id),onclick:e=>toggle(it.id,p.id,e)},avatar(p),h('span',{text:p.name}),c?h('small',{text:'✓ '+fmt(c.at)}):null))});
   const ph=$('d-photos');ph.replaceChildren();
   const ps=S.photos.filter(p=>p.item===it.id).sort((a,b)=>a.at-b.at);
   if(!ps.length)ph.append(h('span',{class:'pace',text:'Noch kein Foto.'}));
   ps.forEach((p,ix)=>{const u=blobUrl(p.asset);const pl=player(p.player);
     const f=h('figure',{class:'pol',style:'margin:0;--r:'+((ix%3)-1)*1.2+'deg'},h('img',{src:u||PIX,class:u?'':'wait',alt:'Foto von '+(pl?pl.name:'jemandem'),onclick:()=>{if(u)showBig(p.asset)}}),h('figcaption',{text:(pl?pl.emoji+' '+pl.name+' · ':'')+fmt(p.at)}));
-    if(p.player===self)f.append(confirmBtn('del','Löschen',()=>removePhoto(p)));ph.append(f)});
-  $('d-upl').hidden=!self;
+    if(may(p.player))f.append(confirmBtn('del','Löschen',()=>removePhoto(p)));ph.append(f)});
+  $('d-upl').hidden=!self||S.admin;
   $('d-uplmsg').textContent=$('d-uplmsg').dataset.s||'';
   const cm=$('d-comments');cm.replaceChildren();
   const cs=S.comments.filter(c=>c.item===it.id).sort((a,b)=>a.at-b.at);
   if(!cs.length)cm.append(h('span',{class:'pace',text:'Noch keine Kommentare.'}));
   cs.forEach(c=>{const pl=player(c.player);const row=h('div',{class:'c'},avatar(pl),h('div',{style:'min-width:0'},h('div',{class:'by',text:(pl?pl.name:'Jemand')+' · '+fmt(c.at)}),h('p',{text:String(c.text||'')})));
-    if(c.player===self)row.append(confirmBtn('rm','×',()=>change('weg',{was:'kommentar',id:c.id}).then(()=>toast('Kommentar gelöscht')).catch(fail)));cm.append(row)});
-  $('d-form').hidden=!self;
+    if(may(c.player))row.append(confirmBtn('rm','×',()=>change('weg',{was:'kommentar',id:c.id}).then(()=>toast('Kommentar gelöscht')).catch(fail)));cm.append(row)});
+  $('d-form').hidden=!self||S.admin;
 }
 function confirmBtn(cls,label,fn){let armed=false;const b=h('button',{class:cls,type:'button',text:label,'aria-label':'Löschen',onclick:()=>{if(!armed){armed=true;b.textContent='Wirklich?';setTimeout(()=>{armed=false;b.textContent=label},2500)}else fn()}});return b}
 function renderAll(){renderTop();renderList();if(!$('album').hidden)renderAlbum();renderDetail()}
@@ -403,13 +415,13 @@ $('lb').addEventListener('click',()=>$('lb').close());
 
 async function toggle(item,pid,ev){
   if(!self){toast('Einen Moment, der Stand lädt noch.');return}
-  if(pid!==self){const p=player(pid);toast('Hier siehst du den Stand von '+(p?p.name:'jemand anderem')+'. Abhaken kann nur sie selbst.');return}
+  if(!may(pid)){const p=player(pid);toast('Hier siehst du den Stand von '+(p?p.name:'jemand anderem')+'. Abhaken kann nur sie selbst.');return}
   const id=ck(item,pid);if(busy.has(id))return;busy.add(id);
   const old=S.checks.get(id),an=!old;
   // sofort zeigen, im Hintergrund speichern
   if(an){S.checks.set(id,{at:Date.now()});justPopped.add(item);if(ev)confetti(ev.clientX,ev.clientY)}else S.checks.delete(id);
   last='';renderAll();
-  try{await change('haken',{item,an});toast(an?'Abgehakt ✓':'Haken entfernt')}
+  try{await change('haken',{item,an,player:pid});toast((an?'Abgehakt ✓':'Haken entfernt')+(S.admin?' für '+player(pid).name:''))}
   catch(e){if(old)S.checks.set(id,old);else S.checks.delete(id);renderAll();fail(e)}
   finally{busy.delete(id)}
 }
@@ -465,6 +477,27 @@ function confetti(x,y){
     ps.forEach(p=>{p.vy+=.28;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.t+=.25;g.globalAlpha=1-k;g.fillStyle=p.c;g.save();g.translate(p.x,p.y);g.rotate(p.t);g.fillRect(-p.r,-p.r/2,p.r*2,p.r);g.restore()});
     requestAnimationFrame(step)})(t0);
 }
+
+// --- Verwaltung ---
+async function adminDo(tun,daten,text){try{await change(tun,daten);toast(text);renderAdmin()}catch(e){fail(e)}}
+function renderAdmin(){
+  const box=$('a-people');box.replaceChildren();
+  S.players.forEach(p=>box.append(h('div',null,h('b',{text:p.emoji+' '+p.name+' · '+countOf(p.id)+'/'+TOTAL}),
+    h('button',{class:'btn ghost',type:'button',text:'Link kopieren',onclick:()=>copyLink(p)}),
+    confirmBtn('btn ghost','Neuer Link',()=>adminDo('neuerlink',{player:p.id},'Neuer Link erstellt, der alte gilt nicht mehr')),
+    confirmBtn('btn ghost','Zurücksetzen',()=>adminDo('zuruecksetzen',{player:p.id},p.name+' zurückgesetzt ✓')))));
+  $('a-all').replaceChildren(confirmBtn('btn','Alle zurücksetzen',()=>adminDo('zuruecksetzen',{},'Alles zurückgesetzt ✓')),
+    confirmBtn('btn ghost','Letztes Zurücksetzen rückgängig',()=>adminDo('wiederherstellen',{},'Wiederhergestellt ✓')));
+}
+async function copyLink(p){
+  // Safari erlaubt Kopieren nach einer Wartezeit nur über ein ClipboardItem mit Promise
+  const l=api('links').then(r=>r.links[p.id]);
+  try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':l.then(t=>new Blob([t],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await l);toast('Link von '+p.name+' kopiert ✓')}
+  catch(e){if(e&&e.code)fail(e);else toast('Kopieren ging nicht. Der Link steht in der Tabelle, Blatt „Personen“.')}
+}
+function openAdmin(){renderAdmin();$('adm').showModal()}
+$('a-close').onclick=()=>$('adm').close();
+$('adm').addEventListener('click',e=>{if(e.target===$('adm'))$('adm').close()});
 
 // --- Start: Der Schlüssel bleibt im Link, damit das Symbol auf dem Home-Bildschirm ihn mitnimmt ---
 const readKey=s=>(/(?:#|&|^)k=([0-9a-f]{40})\b/.exec(s||'')||/^\s*([0-9a-f]{40})\s*$/.exec(s||'')||[])[1]||'';
