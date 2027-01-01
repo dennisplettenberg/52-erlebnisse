@@ -257,6 +257,7 @@ dialog::backdrop{background:rgba(8,16,13,.55)}
     <button type="button" class="btn ghost" id="pr-nopic">Bild entfernen</button></div></div>
   <div><h4>Name</h4><input class="field" id="pr-name" maxlength="24" autocomplete="off" aria-label="Name" required style="width:100%"></div>
   <div><h4>Symbol</h4><div class="emo" id="pr-emo" role="group" aria-label="Symbol wählen"></div></div>
+  <div id="pr-stilbox"><h4>Farbstil für alle</h4><div class="stile" id="pr-stile"></div></div>
   <button class="btn" id="pr-save" style="justify-content:center">Speichern</button>
 </form></dialog>
 
@@ -506,13 +507,16 @@ function confetti(x,y){
 // --- Profil ---
 const EMO=['🦊','🐻','🦉','🐸','🦁','🐙','🦄','🐢','🐝','🦋','🚀','⛰️','🌻','🌈','⚡','🍀','🎈','⭐'];
 let P=null;
-function openProfil(id){const p=player(id);if(!p)return;P={id,emoji:p.emoji,color:p.color,bild:p.bild,neu:null,weg:false};$('pr-title').textContent=id===self?'Mein Profil':'Profil von '+p.name;$('pr-name').value=p.name;renderProfil();$('prof').showModal()}
+function openProfil(id){const p=player(id);if(!p)return;P={id,emoji:p.emoji,color:p.color,bild:p.bild,neu:null,weg:false};$('pr-title').textContent=id===self?'Mein Profil':'Profil von '+p.name;$('pr-name').value=p.name;$('pr-stilbox').hidden=S.admin;renderStile($('pr-stile'));renderProfil();$('prof').showModal()}
 function renderProfil(){
   const u=P.neu?P.neuUrl:P.bild&&!P.weg?blobUrl(P.bild):'';
   $('pr-av').replaceChildren(h('span',{class:'av'+(u?' img':''),style:'--pc:'+P.color+(u?';background-image:url("'+u+'")':''),text:P.emoji}));
   $('pr-nopic').hidden=!(P.neu||P.bild&&!P.weg);
   const l=EMO.includes(P.emoji)?EMO:[P.emoji,...EMO];
   $('pr-emo').replaceChildren(...l.map(m=>h('button',{type:'button',text:m,'aria-pressed':String(m===P.emoji),onclick:()=>{P.emoji=m;renderProfil()}})));
+}
+function renderStile(box){
+  box.replaceChildren(...Object.entries(STILE).map(([k,[n,...f]])=>h('button',{class:'stil',type:'button','aria-pressed':String(S.stil===k),onclick:()=>{setStil(k);change('stil',{stil:k}).then(()=>{toast('Farbstil „'+n+'“ gilt jetzt für alle ✓');renderStile(box)}).catch(e=>{setStil(S.stil);fail(e)})}},h('i',null,...f.map(c=>h('b',{style:'background:'+c}))),h('span',{text:n}))));
 }
 async function square(file){
   const b=await shrink(file,900,.9),i=await createImageBitmap(b),s=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=256;
@@ -538,7 +542,7 @@ function renderAdmin(){
     h('button',{class:'btn ghost',type:'button',text:'Link kopieren',onclick:()=>copyLink(p)}),
     confirmBtn('btn ghost','Neuer Link',()=>adminDo('neuerlink',{player:p.id},'Neuer Link erstellt, der alte gilt nicht mehr')),
     confirmBtn('btn ghost','Zurücksetzen',()=>adminDo('zuruecksetzen',{player:p.id},p.name+' zurückgesetzt ✓')))));
-  $('a-stile').replaceChildren(...Object.entries(STILE).map(([k,[n,...f]])=>h('button',{class:'stil',type:'button','aria-pressed':String(S.stil===k),onclick:()=>{setStil(k);change('stil',{stil:k}).then(()=>{toast('Farbstil „'+n+'“ gilt jetzt für alle ✓');renderAdmin()}).catch(e=>{setStil(S.stil);fail(e)})}},h('i',null,...f.map(c=>h('b',{style:'background:'+c}))),h('span',{text:n}))));
+  renderStile($('a-stile'));
   $('a-all').replaceChildren(confirmBtn('btn','Alle zurücksetzen',()=>adminDo('zuruecksetzen',{},'Alles zurückgesetzt ✓')),
     confirmBtn('btn ghost','Letztes Zurücksetzen rückgängig',()=>adminDo('wiederherstellen',{},'Wiederhergestellt ✓')));
 }
@@ -552,6 +556,20 @@ function openAdmin(){renderAdmin();$('adm').showModal()}
 $('a-close').onclick=()=>$('adm').close();
 $('adm').addEventListener('click',e=>{if(e.target===$('adm'))$('adm').close()});
 
+// --- Selbst aktualisieren ---
+const VERSION='20270101155338';let upd=0;
+async function checkUpdate(){
+  if(Date.now()-upd<20000)return;upd=Date.now();
+  try{
+    const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const v=(await r.text()).trim();if(!/^[0-9]{14}$/.test(v)||v===VERSION)return;
+    // neue Fassung am Zwischenspeicher vorbei holen; nur neu laden, wenn sie wirklich da ist
+    const t=await(await fetch(location.pathname+location.search,{cache:'reload'})).text();
+    if(!t.includes("VERSION='"+v+"'")||pending||document.querySelector('dialog[open]'))return;
+    location.reload();
+  }catch(e){}
+}
+
 // --- Start: Der Schlüssel bleibt im Link, damit das Symbol auf dem Home-Bildschirm ihn mitnimmt ---
 const readKey=s=>(/(?:#|&|^)k=([0-9a-f]{40})\b/.exec(s||'')||/^\s*([0-9a-f]{40})\s*$/.exec(s||'')||[])[1]||'';
 function askKey(){key='';ls.set('schluessel','');$('key').hidden=false}
@@ -562,13 +580,13 @@ function start(){
   key=neu;ls.set('schluessel',key);$('key').hidden=true;
   if(readKey(location.hash)!==key)history.replaceState(null,'','#k='+key);
   try{const j=ls.get('stand');if(j){apply(JSON.parse(j));last=j}}catch(e){}
-  renderAll();refresh();
+  renderAll();refresh();checkUpdate();
 }
 $('kform').addEventListener('submit',e=>{e.preventDefault();const k=readKey($('kin').value.trim())||readKey('#'+$('kin').value.split('#')[1]);if(!k){toast('Das ist kein gültiger Link.');return}history.replaceState(null,'','#k='+k);start()});
 addEventListener('hashchange',start);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();checkUpdate()}});
 addEventListener('online',refresh);
-setInterval(()=>{if(!document.hidden)refresh()},45000);
+setInterval(()=>{if(!document.hidden){refresh();checkUpdate()}},45000);
 start();
 </script>
 </body>
