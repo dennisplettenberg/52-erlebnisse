@@ -256,6 +256,46 @@ button.srow:focus-visible{outline:3px solid var(--sun)}
 .sw[aria-checked="true"] i::after{transform:translateX(20px)}
 .sw[disabled]{opacity:.6;cursor:default}
 .sw:focus-visible{outline:3px solid var(--sun);border-radius:8px}
+#rb{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:0;background:var(--view-bg);color:var(--view-ink);overflow:hidden}
+.rbw{--ink:var(--view-ink);--muted:color-mix(in srgb,var(--view-ink) 70%,transparent);--line:color-mix(in srgb,var(--view-ink) 18%,transparent);--surface:var(--view-bg);position:relative;height:100%;max-width:520px;margin:0 auto;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.rbp{position:absolute;z-index:4;top:calc(8px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;gap:3px}
+.rbp i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,var(--view-ink) 28%,transparent);overflow:hidden}
+.rbp i b{display:block;height:100%;width:0;background:var(--view-ink)}
+#rb .x{position:absolute;z-index:5;top:calc(20px + env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;font-size:22px;background:color-mix(in srgb,var(--view-bg) 55%,transparent);color:inherit}
+.rbs{position:absolute;inset:0}
+.rbhint{position:absolute;z-index:4;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));text-align:center;font-size:.75rem;opacity:.55;pointer-events:none;transition:opacity .6s}
+.rbsz{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:calc(70px + env(safe-area-inset-top,0px)) 26px calc(60px + env(safe-area-inset-bottom,0px));text-align:center;animation:rbin .55s cubic-bezier(.2,.8,.2,1) both}
+.rbsz>*{animation:rbup .7s cubic-bezier(.2,.8,.2,1) both}
+.rbsz>*:nth-child(2){animation-delay:.12s}.rbsz>*:nth-child(3){animation-delay:.24s}.rbsz>*:nth-child(4){animation-delay:.36s}.rbsz>*:nth-child(5){animation-delay:.48s}
+.rbw.paus *{animation-play-state:paused!important}
+@keyframes rbin{from{opacity:0}}
+@keyframes rbup{from{opacity:0;transform:translateY(22px)}}
+.rbh{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,11vw,3.4rem);letter-spacing:-.02em;line-height:1.02;margin:0}
+.rbh em{font-style:normal;background:var(--sun);color:var(--sun-ink);padding:0 .18em;border-radius:.18em;display:inline-block;transform:rotate(-2deg)}
+.rbsub{font-size:1.1rem;opacity:.8;margin:0;max-width:30ch}
+.rbav{display:flex;gap:10px;justify-content:center}.rbav .av{width:52px;height:52px;font-size:26px}
+.rbrings{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:12px;width:100%}
+.rbrings .ring{width:min(130px,100%);margin:0 auto}
+.rbrings .ring circle[stroke-dasharray]{animation:rbring 1.6s cubic-bezier(.2,.8,.2,1) .3s both}
+@keyframes rbring{from{stroke-dasharray:0 264}}
+.rbfoto{padding:0;justify-content:flex-end;align-items:stretch;text-align:left;gap:0}
+.rbfoto>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb1 var(--dur,4s) linear both}
+.rbfoto.k2>img{animation-name:kb2}.rbfoto.k3>img{animation-name:kb3}
+@keyframes kb1{from{transform:scale(1.02)}to{transform:scale(1.16) translate(-2%,-1.5%)}}
+@keyframes kb2{from{transform:scale(1.16) translate(2%,1%)}to{transform:scale(1.03)}}
+@keyframes kb3{from{transform:scale(1.05) translate(-2%,0)}to{transform:scale(1.14) translate(2%,-1%)}}
+.rbcap{position:relative;z-index:2;padding:90px 24px calc(56px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,rgba(5,9,7,.82) 42%);display:flex;flex-direction:column;gap:8px;animation-delay:.25s!important}
+.rbcap .no{font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1;color:var(--sun)}
+.rbcap .tx{font-size:1.25rem;font-weight:600;line-height:1.25;text-wrap:balance}
+.rbcap .wer{display:flex;align-items:center;gap:8px;font-size:.9rem;opacity:.9}.rbcap .wer .av{width:26px;height:26px;font-size:13px;margin-right:-12px;border:2px solid var(--view-bg)}.rbcap .wer span:last-child{margin-left:12px}
+.rbcap q{font-style:italic;opacity:.9;quotes:"„" "“"}
+.rbpol{display:flex;justify-content:center;gap:0;width:100%}
+.rbpol figure{margin:0 -14px;width:42%;max-width:190px;background:var(--paper);color:var(--paper-ink);padding:7px 7px 9px;border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.5);transform:rotate(var(--r));display:flex;flex-direction:column;gap:5px;font-size:.8rem}
+.rbpol img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.rbnum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.rbnum div{display:flex;flex-direction:column;gap:4px}.rbnum b{font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1;color:var(--sun);font-variant-numeric:tabular-nums}.rbnum span{font-size:.85rem;opacity:.8}
+.rbend .btn{background:var(--view-ink);color:var(--view-bg)}
+.rbend .btn.ghost{background:none;color:inherit;border-color:color-mix(in srgb,var(--view-ink) 32%,transparent)}
 .pbtn[disabled]{color:inherit;cursor:default}
 .pbtn[aria-pressed="true"][disabled]{color:var(--on-cat)}
 @media (max-width:760px){
@@ -338,7 +378,7 @@ button.srow:focus-visible{outline:3px solid var(--sun)}
   <p class="pace" style="margin:0">In jedem Erlebnis kannst du auch für die anderen abhaken, ihr Datum ändern und ihre Fotos und Kommentare löschen.</p>
   <div><h4>Personen</h4><div id="a-people" class="admp"></div></div>
   <div><h4>Farbstil für alle</h4><div class="stile" id="a-stile"></div></div>
-  <div><h4>Testdaten</h4><p class="pace" style="margin:0 0 6px">Füllt dein eigenes Profil zum Ausprobieren: 39 von 52 Erlebnissen mit Testfotos und ein paar Kommentaren. Deine echten Einträge bleiben stehen.</p>
+  <div><h4>Testdaten</h4><p class="pace" style="margin:0 0 6px">Füllt dein eigenes Profil zum Ausprobieren: 39 von 52 Erlebnissen mit passenden freien Fotos von Wikimedia Commons und ein paar Kommentaren. Deine echten Einträge bleiben stehen. Beim ersten Mal dauert das Suchen der Fotos ein paar Minuten.</p>
   <button class="sw" id="a-test" type="button" role="switch" aria-checked="false"><i></i><span>Testdaten in meinem Profil</span></button><div class="pace" id="a-testmsg" aria-live="polite"></div></div>
   <div><h4>Alles zurücksetzen</h4><p class="pace" style="margin:0 0 10px">Entfernt Haken, Fotos und Kommentare. Die Bilddateien bleiben in Drive.</p>
   <div class="people" id="a-all"></div></div>
@@ -354,6 +394,13 @@ button.srow:focus-visible{outline:3px solid var(--sun)}
   <div id="pr-stilbox"><h4>Farbstil für alle</h4><div class="stile" id="pr-stile"></div></div>
   <button class="btn" id="pr-save" style="justify-content:center">Speichern</button>
 </form></dialog>
+
+<dialog id="rb" aria-label="Jahresrückblick"><div class="rbw" id="rb-w">
+  <div class="rbp" id="rb-prog" aria-hidden="true"></div>
+  <button class="x" id="rb-close" type="button" aria-label="Schließen">×</button>
+  <div class="rbs" id="rb-stage"></div>
+  <div class="rbhint" id="rb-hint" aria-hidden="true">Tippen: weiter · links tippen: zurück · halten: Pause</div>
+</div></dialog>
 
 <dialog id="view" aria-label="Foto"><div class="vw">
   <button class="x" id="vw-close" type="button" aria-label="Schließen">×</button>
@@ -491,6 +538,7 @@ function renderTop(){
   const b=$('players');b.replaceChildren();
   if(player(self))b.append(h('button',{class:'chip add',text:'✏️ Mein Profil',onclick:()=>openProfil(self)}));
   if(S.admin)b.append(h('button',{class:'chip add',text:'🛠️ Verwaltung',onclick:openAdmin}));
+  if(ready)b.append(h('button',{class:'chip add',text:'🎬 Rückblick',onclick:rbStart}));
 }
 function bdg(){const b=h('span',{class:'bdg'});b.innerHTML=CHECK;return b}
 function latestPhoto(item){let b=null;for(const p of S.photos)if(p.item===item&&(!b||p.at>b.at))b=p;return b}
@@ -733,6 +781,73 @@ function blaettern(d,v=0){
   $('view').addEventListener('close',()=>{vstop();vset(0);V=null});
 })();
 
+// --- Jahresrückblick: spielt eure Erlebnisse als kurze Szenen ab ---
+let RB=null;
+function rbSzenen(){
+  const sz=[],ps=S.players,erst=new Map();
+  [...S.photos].sort((a,b)=>a.at-b.at).forEach(p=>{if(!erst.has(p.item))erst.set(p.item,p)});
+  // Erlebnisse mit Foto und mindestens einem Haken, nach Erlebnisdatum; höchstens 20, gleichmäßig verteilt
+  let erl=ITEMS.map(i=>({i,p:erst.get(i.id),by:doneBy(i.id)})).filter(x=>x.p&&x.by.length)
+    .map(x=>({...x,at:Math.min(...x.by.map(p=>S.checks.get(ck(x.i.id,p.id)).at))})).sort((a,b)=>a.at-b.at||a.i.n-b.i.n);
+  if(erl.length>20){const s=erl.length/20;erl=Array.from({length:20},(_,k)=>erl[Math.floor(k*s)])}
+  const szene=(cls,...k)=>h('div',{class:'rbsz '+cls},...k),titel=()=>{const e=h('h2',{class:'rbh'});e.append('52 Erlebnisse ',h('em',{text:'2027'}));return e};
+  sz.push({dur:3600,bau:()=>szene('',titel(),h('p',{class:'rbsub',text:'Euer Jahr im Rückblick'}),h('div',{class:'rbav'},...ps.map(p=>avatar(p))))});
+  sz.push({dur:4800,bau:()=>szene('',h('h2',{class:'rbh',text:'So weit seid ihr gekommen'}),
+    h('div',{class:'rbrings'},...ps.map(p=>h('div',{class:'srow'},ring(p,countOf(p.id),0),h('span',{class:'swho'},avatar(p),h('span',{class:'sname',text:p.name}))))))});
+  erl.forEach((x,k)=>sz.push({dur:3800,foto:x.p.asset,bau:()=>{
+    const c=S.comments.filter(y=>y.item===x.i.id).sort((a,b)=>a.at-b.at)[0],wer=h('div',{class:'wer'},...x.by.map(p=>avatar(p)),h('span',{text:x.by.map(p=>p.name).join(', ')+' · '+fmt(x.at)}));
+    return szene('rbfoto k'+(k%3+1),h('img',{src:gross.get(x.p.asset)||blobUrl(x.p.asset)||PIX,alt:''}),
+      h('div',{class:'rbcap'},h('span',{class:'no',text:String(x.i.n).padStart(2,'0')}),h('span',{class:'tx',text:x.i.text}),wer,c?h('q',{text:String(c.text||'').slice(0,140)}):null))}}));
+  // Lieblingsfotos: die mit den meisten Reaktionen
+  const zahl=id=>S.rx.filter(r=>r.ziel===id).length,top=S.photos.filter(p=>zahl(p.id)).sort((a,b)=>zahl(b.id)-zahl(a.id)).slice(0,3);
+  if(top.length)sz.push({dur:4600,fotos:top.map(p=>p.asset),bau:()=>szene('',h('h2',{class:'rbh',text:'Eure Lieblingsfotos'}),
+    h('div',{class:'rbpol'},...top.map((p,k)=>h('figure',{style:'--r:'+[-6,3,-2][k]+'deg'},h('img',{src:gross.get(p.asset)||blobUrl(p.asset)||PIX,alt:''}),h('span',{text:zahl(p.id)+(zahl(p.id)===1?' Reaktion':' Reaktionen')})))))});
+  const versch=ITEMS.filter(i=>doneBy(i.id).length).length;
+  sz.push({dur:4600,bau:()=>szene('',h('h2',{class:'rbh',text:'Das Jahr in Zahlen'}),
+    h('div',{class:'rbnum'},...[[versch,'verschiedene Erlebnisse'],[S.photos.length,'Fotos'],[S.comments.length,'Kommentare']].map(([n,t])=>h('div',null,h('b',{text:String(n)}),h('span',{text:t})))),
+    h('p',{class:'rbsub',text:TOTAL-versch?'Noch offen für das nächste Jahr: '+(TOTAL-versch):'Alle 52 geschafft!'}))});
+  sz.push({dur:0,bau:()=>szene('rbend',h('h2',{class:'rbh',text:'Das war 2027.'}),h('p',{class:'rbsub',text:'Auf viele neue Erlebnisse.'}),
+    h('button',{class:'btn',type:'button',text:'Noch einmal ansehen',onclick:e=>{e.stopPropagation();rbZeig(0)}}),
+    h('button',{class:'btn ghost',type:'button',text:'Schließen',onclick:e=>{e.stopPropagation();$('rb').close()}}))});
+  return sz;
+}
+async function rbLaden(sz){
+  // große Fassungen vorab holen, damit die Bilder bildschirmfüllend scharf sind
+  const ids=[...new Set(sz.flatMap(s=>s.foto?[s.foto]:s.fotos||[]))].filter(i=>!gross.has(i)&&!pend.has(i));
+  for(let k=0;k<ids.length&&RB;k+=3){
+    $('rb-stage').replaceChildren(h('div',{class:'rbsz'},h('h2',{class:'rbh',text:'Einen Moment …'}),h('p',{class:'rbsub',text:'Fotos werden geladen: '+k+' von '+ids.length})));
+    try{const r=await api('bilder',{ids:ids.slice(k,k+3),gross:true});for(const i in r.bilder)gross.set(i,URL.createObjectURL(b64blob(r.bilder[i])))}catch(e){}
+  }
+}
+function rbZeig(k){
+  if(!RB)return;RB.k=Math.max(0,Math.min(RB.sz.length-1,k));RB.t=0;const s=RB.sz[RB.k],el=s.bau();
+  el.style.setProperty('--dur',(s.dur||4000)/1000+.6+'s');$('rb-stage').replaceChildren(el);
+  [...$('rb-prog').children].forEach((i,n)=>{i.firstChild.style.width=n<RB.k?'100%':'0'});
+}
+async function rbStart(){
+  if(!S.checks.size){toast('Noch nichts abgehakt. Der Rückblick füllt sich mit euren Erlebnissen.');return}
+  const sz=rbSzenen(),mein=RB={sz,k:0,t:0,paus:false,an:false};
+  $('rb-prog').replaceChildren(...sz.map(()=>h('i',null,h('b'))));$('rb-hint').style.opacity='';$('rb').showModal();
+  await rbLaden(sz);if(RB!==mein)return;
+  RB.an=true;rbZeig(0);let t0=performance.now();setTimeout(()=>{if(RB===mein)$('rb-hint').style.opacity='0'},6000);
+  requestAnimationFrame(function takt(t){
+    if(RB!==mein)return;const dt=Math.min(100,t-t0);t0=t;const s=RB.sz[RB.k];
+    if(!RB.paus&&!document.hidden&&s.dur){RB.t+=dt;const b=$('rb-prog').children[RB.k];if(b)b.firstChild.style.width=Math.min(100,RB.t/s.dur*100)+'%';if(RB.t>=s.dur)rbZeig(RB.k+1)}
+    requestAnimationFrame(takt)});
+}
+(function(){
+  const w=$('rb-w');let ab=0;
+  const pause=an=>{if(RB){RB.paus=an;w.classList.toggle('paus',an)}};
+  w.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;ab=e.timeStamp;pause(true)});
+  w.addEventListener('pointerup',e=>{
+    if(!RB||!ab)return;const kurz=e.timeStamp-ab<260;ab=0;pause(false);
+    if(kurz&&RB.an){const r=w.getBoundingClientRect();rbZeig(RB.k+((e.clientX-r.left)<r.width*.3?-1:1))}});
+  w.addEventListener('pointercancel',()=>{ab=0;pause(false)});
+  $('rb').addEventListener('keydown',e=>{if(!RB||!RB.an)return;if(e.key==='ArrowRight')rbZeig(RB.k+1);if(e.key==='ArrowLeft')rbZeig(RB.k-1);if(e.key===' '){e.preventDefault();pause(!RB.paus)}});
+  $('rb-close').onclick=()=>$('rb').close();
+  $('rb').addEventListener('close',()=>{RB=null;w.classList.remove('paus');$('rb-stage').replaceChildren()});
+})();
+
 // --- Profil ---
 const EMO=['🦊','🐻','🦉','🐸','🦁','🐙','🦄','🐢','🐝','🦋','🚀','⛰️','🌻','🌈','⚡','🍀','🎈','⭐'];
 let P=null;
@@ -796,15 +911,42 @@ async function testbilder(){
 }
 $('a-test').onclick=async()=>{
   const b=$('a-test'),an=!S.test,m=$('a-testmsg');b.disabled=true;m.textContent=an?'Testdaten werden eingespielt …':'Testdaten werden herausgenommen …';
-  try{await change('testdaten',an?{an:true,bilder:await testbilder()}:{an:false});toast(an?'Testdaten eingespielt ✓':'Testdaten herausgenommen ✓')}catch(e){fail(e)}
+  try{if(an)await testfotosHolen(t=>{m.textContent=t});m.textContent=an?'Testdaten werden eingespielt …':m.textContent;await change('testdaten',an?{an:true,bilder:await testbilder()}:{an:false});toast(an?'Testdaten eingespielt ✓':'Testdaten herausgenommen ✓')}catch(e){fail(e)}
   b.disabled=false;m.textContent='';renderAdmin();
 };
+const TESTSUCHE={e01:'Geocache Versteck Wald',e02:'Altstadt Fachwerk Marktplatz',e03:'Wanderweg Wald Herbst',e04:'Sonnenaufgang Landschaft Nebel',e05:'Sonnenuntergang See',e06:'Regionalbahn Landschaft',e07:'Wasserfall Schwarzwald',e08:'Aussichtsturm Wald',e09:'Baumhaus Hotel',e10:'Bergsee Sommer',e11:'Schloss Neuschwanstein',e12:'Landstraße Allee',
+ e13:'Kanu Fluss paddeln',e14:'Fähre Rhein',e15:'Open Air Kino',e16:'Achterbahn Freizeitpark',e17:'Stadtführung Altstadt Gasse',e18:'Picknick Wiese',e19:'Sauna innen Holz',e20:'Frühstück im Freien Tisch',e21:'alte Tür Detail',e22:'Museum Ausstellung Saal',e23:'Nordsee Strand Strandkorb',e24:'Flohmarkt Stand',e25:'Heißluftballon Landschaft',
+ e26:'homemade pasta',e27:'cooking pan kitchen dish',e28:'injera Ethiopian food',e29:'tiramisu dessert',e30:'pitaya dragon fruit',e31:'Wochenmarkt Gemüse Stand',e32:'sushi plate',e33:'brunch table',e34:'fine dining plate course',e35:'picnic basket food',e36:'Dorf Fachwerkhaus Straße',e37:'homemade bread loaf',e38:'homemade lemonade glass',e39:'Kürbissuppe',
+ e40:'reading book armchair',e41:'stack of books',e42:'Kino Saal Leinwand',e43:'Buchhandlung innen',e44:'handwritten letter pen',e45:'photo album old photographs',e46:'Sternenhimmel Milchstraße',e47:'film camera documentary shooting',e48:'Hängematte Wald',e49:'Japanese dinner table',e50:'Schloss Park Deutschland',e51:'Botanischer Garten Gewächshaus',e52:'handmade knitted gift'};
+// Ein frei lizenziertes Foto von Wikimedia Commons: quer bis leicht hoch, groß genug
+async function commons(q){
+  const u='https://commons.wikimedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch='+encodeURIComponent(q+' filetype:bitmap filemime:image/jpeg')+'&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1280&iiextmetadatafilter=Artist|LicenseShortName';
+  const r=await(await fetch(u)).json(),ps=Object.values((r.query||{}).pages||{}).sort((a,b)=>a.index-b.index);
+  for(const p of ps){
+    const i=(p.imageinfo||[])[0];if(!i||!(i.width>=1000)||i.width/i.height<.7||i.width/i.height>2.1)continue;
+    const m=i.extmetadata||{},txt=x=>new DOMParser().parseFromString(String(x||''),'text/html').body.textContent.trim();
+    return{url:i.thumburl||i.url,quelle:i.descriptionurl||'',urheber:txt((m.Artist||{}).value),lizenz:txt((m.LicenseShortName||{}).value)};
+  }
+  return null;
+}
+async function testfotosHolen(zeige){
+  const hat=new Set((await api('testliste')).items),fehlt=ITEMS.filter(i=>i.n%4!==0&&!hat.has(i.id));let stapel=[],n=0;
+  const weg=async()=>{if(stapel.length){await api('testfotos',{bilder:stapel});stapel=[]}};
+  for(const it of fehlt){
+    zeige('Passendes Foto '+(++n)+' von '+fehlt.length+' wird gesucht …');
+    try{const t=await commons(TESTSUCHE[it.id]);if(!t||!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(t.url)&&!t.lokal)continue;
+      const g=await shrink(await(await fetch(t.url)).blob(),1280,.82),k=await shrink(g,560,.78);
+      stapel.push({item:it.id,gross:await toB64(g),klein:await toB64(k),quelle:t.quelle,urheber:t.urheber,lizenz:t.lizenz})}catch(e){if(e&&e.code)throw e}
+    if(stapel.length>=3)await weg();
+  }
+  await weg();
+}
 function openAdmin(){renderAdmin();$('adm').showModal()}
 $('a-close').onclick=()=>$('adm').close();
 $('adm').addEventListener('click',e=>{if(e.target===$('adm'))$('adm').close()});
 
 // --- Selbst aktualisieren ---
-const VERSION='20270101165526';let upd=0;
+const VERSION='20270101171921';let upd=0;
 async function checkUpdate(){
   if(Date.now()-upd<20000)return;upd=Date.now();
   try{
