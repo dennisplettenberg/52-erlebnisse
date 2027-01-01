@@ -181,7 +181,7 @@ dialog::backdrop{background:rgba(8,16,13,.55)}
 .dat{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)}
 .dat .field{flex:0 1 190px;padding:6px 10px;color:var(--ink)}
 :root{--view-bg:#0B0F0D;--view-ink:#F2F5F3}
-.stand{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.stand{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px}
 .srow{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px;border-radius:14px;min-width:0}
 button.srow{cursor:pointer;padding:8px}
 button.srow[aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
@@ -194,7 +194,7 @@ button.srow:focus-visible{outline:3px solid var(--sun)}
 .rn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .rn b{font-family:var(--display);font-weight:800;font-size:2rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .rn small{color:var(--muted);font-size:.78rem;margin-top:3px}
-.swho{display:flex;align-items:center;gap:8px;min-width:0}
+.swho{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;text-align:center}
 .swho .av{width:28px;height:28px;font-size:14px}
 .sname{font-weight:600;min-width:0;overflow-wrap:anywhere}
 .prog .pace{text-align:center}
@@ -231,7 +231,9 @@ button.srow:focus-visible{outline:3px solid var(--sun)}
 .tick.on,.tile.done .tick.on{border:0;background:none}
 .tick .av{width:36px;height:36px;font-size:18px}
 .done{position:relative;display:inline-flex;flex:none}
-.done .av{width:30px;height:30px;font-size:15px}
+.done .av{width:26px;height:26px;font-size:13px}
+.done+.done{margin-left:-14px}
+.who{gap:6px}
 .bdg{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:var(--cat);display:grid;place-items:center;box-shadow:0 0 0 2px var(--surface)}
 .tick .bdg svg,.done .bdg svg{width:10px;height:10px;fill:none;stroke:var(--on-cat);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:1}
 .tile .meta span{margin-left:0}
@@ -247,6 +249,13 @@ button.srow:focus-visible{outline:3px solid var(--sun)}
   .grabz{display:flex;justify-content:center;position:sticky;top:0;z-index:3;margin:-20px -20px -10px;padding:9px 0 12px;background:var(--surface);touch-action:none;cursor:grab;border-radius:22px 22px 0 0}
   .grabz i{width:36px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 26%,transparent)}
 }
+.sw{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:12px;cursor:pointer;min-height:44px;font-weight:600}
+.sw i{width:51px;height:31px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:var(--view-ink);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-checked="true"] i{background:var(--c-a)}
+.sw[aria-checked="true"] i::after{transform:translateX(20px)}
+.sw[disabled]{opacity:.6;cursor:default}
+.sw:focus-visible{outline:3px solid var(--sun);border-radius:8px}
 .pbtn[disabled]{color:inherit;cursor:default}
 .pbtn[aria-pressed="true"][disabled]{color:var(--on-cat)}
 @media (max-width:760px){
@@ -326,9 +335,11 @@ button.srow:focus-visible{outline:3px solid var(--sun)}
 
 <dialog id="adm" aria-labelledby="a-title"><div class="dlg">
   <div class="hd"><h3 id="a-title">Verwaltung</h3><button class="x" id="a-close" aria-label="Schließen">×</button></div>
-  <p class="pace" style="margin:0">Wähle auf der Startseite oben eine Person und setze oder entferne ihre Haken. In jedem Erlebnis kannst du alle Fotos und Kommentare löschen.</p>
+  <p class="pace" style="margin:0">In jedem Erlebnis kannst du auch für die anderen abhaken, ihr Datum ändern und ihre Fotos und Kommentare löschen.</p>
   <div><h4>Personen</h4><div id="a-people" class="admp"></div></div>
   <div><h4>Farbstil für alle</h4><div class="stile" id="a-stile"></div></div>
+  <div><h4>Testdaten</h4><p class="pace" style="margin:0 0 6px">Füllt dein eigenes Profil zum Ausprobieren: 39 von 52 Erlebnissen mit Testfotos und ein paar Kommentaren. Deine echten Einträge bleiben stehen.</p>
+  <button class="sw" id="a-test" type="button" role="switch" aria-checked="false"><i></i><span>Testdaten in meinem Profil</span></button><div class="pace" id="a-testmsg" aria-live="polite"></div></div>
   <div><h4>Alles zurücksetzen</h4><p class="pace" style="margin:0 0 10px">Entfernt Haken, Fotos und Kommentare. Die Bilddateien bleiben in Drive.</p>
   <div class="people" id="a-all"></div></div>
 </div></dialog>
@@ -404,7 +415,7 @@ async function api(tun,daten){
   }finally{clearTimeout(t);if(!--running)$('sync').classList.remove('on')}
 }
 function apply(r){
-  self=r.ich;S.admin=!!r.admin;S.stil=STILE[r.stil]?r.stil:'wald';setStil(S.stil);if(!me||!r.personen.some(p=>p.id===me))me=S.admin?(r.personen[0]||{}).id:self;
+  self=r.ich;S.admin=!!r.admin;S.stil=STILE[r.stil]?r.stil:'wald';setStil(S.stil);S.test=!!r.test;me=r.personen.some(p=>p.id===r.ich)?r.ich:(r.personen[0]||{}).id;
   S.players=r.personen.map(p=>({id:p.id,name:p.name,emoji:p.emoji,bild:p.bild||'',color:/^#[0-9a-fA-F]{6}$/.test(p.color)?p.color:'#F5B700'}));
   S.checks=new Map(r.haken.map(c=>[ck(c.item,c.player),{at:c.at}]));
   S.photos=r.fotos.map(p=>({...p,asset:p.id}));S.comments=r.kommentare.slice();S.rx=(r.reaktionen||[]).slice();ready=true;
@@ -475,14 +486,10 @@ function ring(pl,n,w){
 function renderTop(){
   const w=week(),box=$('stand');box.replaceChildren();
   if(!S.players.length)box.append(h('div',{class:'pace',text:'Lade euren Stand …'}));
-  S.players.forEach(pl=>{
-    const n=countOf(pl.id),ich=pl.id===self;
-    // nur in der Verwaltung wählbar: für wen Haken gesetzt werden
-    box.append(h(S.admin?'button':'div',{class:'srow',type:S.admin?'button':null,'aria-pressed':S.admin?String(pl.id===me):null,onclick:S.admin?()=>{me=pl.id;renderAll()}:null},
-      ring(pl,n,w),h('span',{class:'swho'},avatar(pl),h('span',{class:'sname',text:pl.name+(ich?' (du)':'')}))))});
+  S.players.forEach(pl=>box.append(h('div',{class:'srow'},ring(pl,countOf(pl.id),w),h('span',{class:'swho'},avatar(pl),h('span',{class:'sname',text:pl.name+(pl.id===self?' (du)':'')})))));
   $('p-pace-tx').textContent=!S.players.length?'':w?'Woche '+w+' von 52. Der Strich zeigt ein Erlebnis pro Woche.':'Los geht es am 1. Januar 2027.';
   const b=$('players');b.replaceChildren();
-  if(self&&!S.admin)b.append(h('button',{class:'chip add',text:'✏️ Mein Profil',onclick:()=>openProfil(self)}));
+  if(player(self))b.append(h('button',{class:'chip add',text:'✏️ Mein Profil',onclick:()=>openProfil(self)}));
   if(S.admin)b.append(h('button',{class:'chip add',text:'🛠️ Verwaltung',onclick:openAdmin}));
 }
 function bdg(){const b=h('span',{class:'bdg'});b.innerHTML=CHECK;return b}
@@ -530,7 +537,7 @@ function react(ziel,emoji){
   sofort('reaktion',{ziel,emoji:neu},()=>{S.rx=S.rx.filter(r=>!(r.ziel===ziel&&r.player===self));if(neu)S.rx.push({ziel,player:self,emoji:neu})});
 }
 function rxRow(ziel){
-  const box=h('div',{class:'rx'}),mine=S.rx.find(r=>r.ziel===ziel&&r.player===self),kann=self&&!S.admin&&!pend.has(ziel);
+  const box=h('div',{class:'rx'}),mine=S.rx.find(r=>r.ziel===ziel&&r.player===self),kann=self&&!pend.has(ziel);
   RX.forEach(em=>{const wer=S.rx.filter(r=>r.ziel===ziel&&r.emoji===em);if(!wer.length)return;
     box.append(h('button',{type:'button','aria-pressed':String(!!mine&&mine.emoji===em),disabled:!kann,title:wer.map(r=>(player(r.player)||{}).name||'Jemand').join(', '),text:em+' '+wer.length,onclick:()=>react(ziel,em)}))});
   if(kann){
@@ -559,21 +566,21 @@ function renderDetail(){
     S.players.forEach(p=>{const c=S.checks.get(ck(it.id,p.id));if(!c||!may(p.id))return;
       const inp=h('input',{type:'date',class:'field',value:ymd(c.at),min:'2027-01-01',max:ymd(Date.now()),'aria-label':'Erlebt am'});
       inp.addEventListener('change',()=>setDate(it.id,p.id,inp.value));
-      dz.append(h('label',{class:'dat'},h('span',{text:S.admin?'Erlebt am ('+p.name+')':'Erlebt am'}),inp))})}
+      dz.append(h('label',{class:'dat'},h('span',{text:p.id===self?'Erlebt am':'Erlebt am ('+p.name+')'}),inp))})}
   const ph=$('d-photos');ph.replaceChildren();
   const ps=S.photos.filter(p=>p.item===it.id).sort((a,b)=>a.at-b.at);
   if(!ps.length)ph.append(h('span',{class:'pace',text:'Noch kein Foto.'}));
   ps.forEach((p,ix)=>{const u=blobUrl(p.asset);const pl=player(p.player);
     const f=h('figure',{class:'pol'+(pend.has(p.id)?' pend':''),style:'margin:0;--r:'+((ix%3)-1)*1.2+'deg'},h('img',{src:u||PIX,class:u?'':'wait',alt:'Foto von '+(pl?pl.name:'jemandem'),onclick:()=>{if(u)openView(ps,ix)}}),h('figcaption',{text:(pl?pl.emoji+' '+pl.name+' · ':'')+fmt(p.at)}));
     const rr=rxRow(p.id);if(rr)f.append(rr);if(may(p.player)&&!pend.has(p.id))f.append(confirmBtn('del','Löschen',()=>removePhoto(p)));ph.append(f)});
-  $('d-upl').hidden=!self||S.admin;
+  $('d-upl').hidden=!self;
   $('d-uplmsg').textContent=$('d-uplmsg').dataset.s||'';
   const cm=$('d-comments');cm.replaceChildren();
   const cs=S.comments.filter(c=>c.item===it.id).sort((a,b)=>a.at-b.at);
   if(!cs.length)cm.append(h('span',{class:'pace',text:'Noch keine Kommentare.'}));
   cs.forEach(c=>{const pl=player(c.player);const row=h('div',{class:'c'+(pend.has(c.id)?' pend':'')},avatar(pl),h('div',{style:'min-width:0'},h('div',{class:'by',text:(pl?pl.name:'Jemand')+' · '+fmt(c.at)}),h('p',{text:String(c.text||'')}),rxRow(c.id)));
     if(may(c.player)&&!pend.has(c.id))row.append(confirmBtn('rm','×',()=>sofort('weg',{was:'kommentar',id:c.id},()=>{S.comments=S.comments.filter(x=>x.id!==c.id)},{text:'Kommentar gelöscht'})));cm.append(row)});
-  $('d-form').hidden=!self||S.admin;
+  $('d-form').hidden=!self;
 }
 function confirmBtn(cls,label,fn){let armed=false;const b=h('button',{class:cls,type:'button',text:label,'aria-label':'Löschen',onclick:()=>{if(!armed){armed=true;b.textContent='Wirklich?';setTimeout(()=>{armed=false;b.textContent=label},2500)}else fn()}});return b}
 function renderAll(){renderTop();renderList();if(!$('album').hidden)renderAlbum();renderDetail()}
@@ -591,7 +598,7 @@ async function toggle(item,pid,ev){
   // sofort zeigen, im Hintergrund speichern
   if(an){S.checks.set(id,{at:Date.now()});justPopped.add(item);if(ev)confetti(ev.clientX,ev.clientY)}else S.checks.delete(id);
   last='';renderAll();
-  try{await change('haken',{item,an,player:pid});toast((an?'Abgehakt ✓':'Haken entfernt')+(S.admin?' für '+player(pid).name:''))}
+  try{await change('haken',{item,an,player:pid});toast((an?'Abgehakt ✓':'Haken entfernt')+(pid!==self?' für '+player(pid).name:''))}
   catch(e){if(old)S.checks.set(id,old);else S.checks.delete(id);renderAll();fail(e)}
   finally{busy.delete(id)}
 }
@@ -729,7 +736,7 @@ function blaettern(d,v=0){
 // --- Profil ---
 const EMO=['🦊','🐻','🦉','🐸','🦁','🐙','🦄','🐢','🐝','🦋','🚀','⛰️','🌻','🌈','⚡','🍀','🎈','⭐'];
 let P=null;
-function openProfil(id){const p=player(id);if(!p)return;P={id,emoji:p.emoji,color:p.color,bild:p.bild,neu:null,weg:false};$('pr-title').textContent=id===self?'Mein Profil':'Profil von '+p.name;$('pr-name').value=p.name;$('pr-stilbox').hidden=S.admin;renderStile($('pr-stile'));renderProfil();$('prof').showModal()}
+function openProfil(id){const p=player(id);if(!p)return;P={id,emoji:p.emoji,color:p.color,bild:p.bild,neu:null,weg:false};$('pr-title').textContent=id===self?'Mein Profil':'Profil von '+p.name;$('pr-name').value=p.name;renderStile($('pr-stile'));renderProfil();$('prof').showModal()}
 function renderProfil(){
   const u=P.neu?P.neuUrl:P.bild&&!P.weg?blobUrl(P.bild):'';
   $('pr-av').replaceChildren(h('span',{class:'av'+(u?' img':''),style:'--pc:'+P.color+(u?';background-image:url("'+u+'")':''),text:P.emoji}));
@@ -764,7 +771,7 @@ function renderAdmin(){
     h('button',{class:'btn ghost',type:'button',text:'Link kopieren',onclick:()=>copyLink(p)}),
     confirmBtn('btn ghost','Neuer Link',()=>adminDo('neuerlink',{player:p.id},'Neuer Link erstellt, der alte gilt nicht mehr')),
     confirmBtn('btn ghost','Zurücksetzen',()=>adminDo('zuruecksetzen',{player:p.id},p.name+' zurückgesetzt ✓')))));
-  renderStile($('a-stile'));
+  renderStile($('a-stile'));$('a-test').setAttribute('aria-checked',String(!!S.test));
   $('a-all').replaceChildren(confirmBtn('btn','Alle zurücksetzen',()=>adminDo('zuruecksetzen',{},'Alles zurückgesetzt ✓')),
     confirmBtn('btn ghost','Letztes Zurücksetzen rückgängig',()=>adminDo('wiederherstellen',{},'Wiederhergestellt ✓')));
 }
@@ -774,12 +781,30 @@ async function copyLink(p){
   try{if(window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':l.then(t=>new Blob([t],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await l);toast('Link von '+p.name+' kopiert ✓')}
   catch(e){if(e&&e.code)fail(e);else toast('Kopieren ging nicht. Der Link steht in der Tabelle, Blatt „Personen“.')}
 }
+// sechs gezeichnete Bilder, klar als Test erkennbar; der Server verwendet sie für alle Testfotos
+async function testbilder(){
+  const F=[['#F5B700','#18794E','⛰️'],['#6EA8FF','#10233A','🌊'],['#FF8A66','#7C3AED','🌅'],['#4CC38A','#2563C9','🚲'],['#FF8FB3','#A61E4D','🍝'],['#B794FF','#14261F','🔭']],out=[];
+  for(const [a,b,em] of F){
+    const c=document.createElement('canvas');c.width=c.height=900;const g=c.getContext('2d'),v=g.createLinearGradient(0,0,900,900);
+    v.addColorStop(0,a);v.addColorStop(1,b);g.fillStyle=v;g.fillRect(0,0,900,900);
+    g.textAlign='center';g.textBaseline='middle';g.font='360px serif';g.fillText(em,450,420);
+    g.font='700 72px sans-serif';g.fillStyle='rgba(255,255,255,.94)';g.fillText('Testfoto',450,780);
+    const gb=await new Promise((r,j)=>c.toBlob(x=>x?r(x):j(new Error('blob')),'image/jpeg',.8)),kb=await shrink(gb,560,.78);
+    out.push({gross:await toB64(gb),klein:await toB64(kb)});
+  }
+  return out;
+}
+$('a-test').onclick=async()=>{
+  const b=$('a-test'),an=!S.test,m=$('a-testmsg');b.disabled=true;m.textContent=an?'Testdaten werden eingespielt …':'Testdaten werden herausgenommen …';
+  try{await change('testdaten',an?{an:true,bilder:await testbilder()}:{an:false});toast(an?'Testdaten eingespielt ✓':'Testdaten herausgenommen ✓')}catch(e){fail(e)}
+  b.disabled=false;m.textContent='';renderAdmin();
+};
 function openAdmin(){renderAdmin();$('adm').showModal()}
 $('a-close').onclick=()=>$('adm').close();
 $('adm').addEventListener('click',e=>{if(e.target===$('adm'))$('adm').close()});
 
 // --- Selbst aktualisieren ---
-const VERSION='20270101164506';let upd=0;
+const VERSION='20270101165526';let upd=0;
 async function checkUpdate(){
   if(Date.now()-upd<20000)return;upd=Date.now();
   try{
