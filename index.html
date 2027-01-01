@@ -450,7 +450,7 @@ const newId=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRando
 // --- Verbindung zum Google Script ---
 let seq=0,pending=0,running=0;
 async function api(tun,daten){
-  running++;$('sync').classList.add('on');
+  running++;clearTimeout(window.syncT);window.syncT=setTimeout(()=>{if(running)$('sync').classList.add('on')},2000);
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
   try{
     let r;
@@ -946,7 +946,7 @@ $('a-close').onclick=()=>$('adm').close();
 $('adm').addEventListener('click',e=>{if(e.target===$('adm'))$('adm').close()});
 
 // --- Selbst aktualisieren ---
-const VERSION='20270101215210';let upd=0;
+const VERSION='20270101220328';let upd=0;
 async function checkUpdate(){
   if(Date.now()-upd<20000)return;upd=Date.now();
   try{
