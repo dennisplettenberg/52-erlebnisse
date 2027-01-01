@@ -378,7 +378,7 @@ button.srow:focus-visible{outline:3px solid var(--sun)}
   <p class="pace" style="margin:0">In jedem Erlebnis kannst du auch für die anderen abhaken, ihr Datum ändern und ihre Fotos und Kommentare löschen.</p>
   <div><h4>Personen</h4><div id="a-people" class="admp"></div></div>
   <div><h4>Farbstil für alle</h4><div class="stile" id="a-stile"></div></div>
-  <div><h4>Testdaten</h4><p class="pace" style="margin:0 0 6px">Füllt dein eigenes Profil zum Ausprobieren: 39 von 52 Erlebnissen mit passenden freien Fotos von Wikimedia Commons und ein paar Kommentaren. Deine echten Einträge bleiben stehen. Beim ersten Mal dauert das Suchen der Fotos ein paar Minuten.</p>
+  <div id="a-testbox"><h4>Testdaten</h4><p class="pace" style="margin:0 0 6px">Füllt dein eigenes Profil zum Ausprobieren: 39 von 52 Erlebnissen mit passenden freien Fotos von Wikimedia Commons und ein paar Kommentaren. Deine echten Einträge bleiben stehen. Beim ersten Mal dauert das Suchen der Fotos ein paar Minuten.</p>
   <button class="sw" id="a-test" type="button" role="switch" aria-checked="false"><i></i><span>Testdaten in meinem Profil</span></button><div class="pace" id="a-testmsg" aria-live="polite"></div></div>
   <div><h4>Alles zurücksetzen</h4><p class="pace" style="margin:0 0 10px">Entfernt Haken, Fotos und Kommentare. Die Bilddateien bleiben in Drive.</p>
   <div class="people" id="a-all"></div></div>
@@ -462,7 +462,7 @@ async function api(tun,daten){
   }finally{clearTimeout(t);if(!--running)$('sync').classList.remove('on')}
 }
 function apply(r){
-  self=r.ich;S.admin=!!r.admin;S.stil=STILE[r.stil]?r.stil:'wald';setStil(S.stil);S.test=!!r.test;me=r.personen.some(p=>p.id===r.ich)?r.ich:(r.personen[0]||{}).id;
+  self=r.ich;S.admin=!!r.admin;S.stil=STILE[r.stil]?r.stil:'wald';setStil(S.stil);S.test=!!r.test;me=r.personen.some(p=>p.id===r.ich)?r.ich:null;
   S.players=r.personen.map(p=>({id:p.id,name:p.name,emoji:p.emoji,bild:p.bild||'',color:/^#[0-9a-fA-F]{6}$/.test(p.color)?p.color:'#F5B700'}));
   S.checks=new Map(r.haken.map(c=>[ck(c.item,c.player),{at:c.at}]));
   S.photos=r.fotos.map(p=>({...p,asset:p.id}));S.comments=r.kommentare.slice();S.rx=(r.reaktionen||[]).slice();ready=true;
@@ -559,7 +559,7 @@ function renderList(){
       const who=h('div',{class:'who'}),mp=meP();
       // wer es geschafft hat, steht mit Bild und Haken auf der Karte; das eigene Bild ist zugleich der Knopf
       by.filter(p=>p.id!==me).forEach(p=>who.append(h('span',{class:'done',role:'img','aria-label':p.name+' hat es geschafft'},avatar(p),bdg())));
-      const tk=h('button',{class:'tick'+(d&&mp?' on':''),'aria-pressed':String(!!d),'aria-label':d?'Haken entfernen':'Als geschafft abhaken',onclick:e=>toggle(i.id,me,e)});
+      const tk=h('button',{class:'tick'+(d&&mp?' on':''),'aria-pressed':String(!!d),'aria-label':d?'Haken entfernen':'Als geschafft abhaken',onclick:e=>me?toggle(i.id,me,e):openDetail(i.id)});
       if(d&&mp)tk.append(avatar(mp),bdg());else tk.innerHTML=CHECK;
       who.append(tk);t.append(who);
       g.append(t);
@@ -585,7 +585,7 @@ function react(ziel,emoji){
   sofort('reaktion',{ziel,emoji:neu},()=>{S.rx=S.rx.filter(r=>!(r.ziel===ziel&&r.player===self));if(neu)S.rx.push({ziel,player:self,emoji:neu})});
 }
 function rxRow(ziel){
-  const box=h('div',{class:'rx'}),mine=S.rx.find(r=>r.ziel===ziel&&r.player===self),kann=self&&!pend.has(ziel);
+  const box=h('div',{class:'rx'}),mine=S.rx.find(r=>r.ziel===ziel&&r.player===self),kann=!!player(self)&&!pend.has(ziel);
   RX.forEach(em=>{const wer=S.rx.filter(r=>r.ziel===ziel&&r.emoji===em);if(!wer.length)return;
     box.append(h('button',{type:'button','aria-pressed':String(!!mine&&mine.emoji===em),disabled:!kann,title:wer.map(r=>(player(r.player)||{}).name||'Jemand').join(', '),text:em+' '+wer.length,onclick:()=>react(ziel,em)}))});
   if(kann){
@@ -621,14 +621,14 @@ function renderDetail(){
   ps.forEach((p,ix)=>{const u=blobUrl(p.asset);const pl=player(p.player);
     const f=h('figure',{class:'pol'+(pend.has(p.id)?' pend':''),style:'margin:0;--r:'+((ix%3)-1)*1.2+'deg'},h('img',{src:u||PIX,class:u?'':'wait',alt:'Foto von '+(pl?pl.name:'jemandem'),onclick:()=>{if(u)openView(ps,ix)}}),h('figcaption',{text:(pl?pl.emoji+' '+pl.name+' · ':'')+fmt(p.at)}));
     const rr=rxRow(p.id);if(rr)f.append(rr);if(may(p.player)&&!pend.has(p.id))f.append(confirmBtn('del','Löschen',()=>removePhoto(p)));ph.append(f)});
-  $('d-upl').hidden=!self;
+  $('d-upl').hidden=!player(self);
   $('d-uplmsg').textContent=$('d-uplmsg').dataset.s||'';
   const cm=$('d-comments');cm.replaceChildren();
   const cs=S.comments.filter(c=>c.item===it.id).sort((a,b)=>a.at-b.at);
   if(!cs.length)cm.append(h('span',{class:'pace',text:'Noch keine Kommentare.'}));
   cs.forEach(c=>{const pl=player(c.player);const row=h('div',{class:'c'+(pend.has(c.id)?' pend':'')},avatar(pl),h('div',{style:'min-width:0'},h('div',{class:'by',text:(pl?pl.name:'Jemand')+' · '+fmt(c.at)}),h('p',{text:String(c.text||'')}),rxRow(c.id)));
     if(may(c.player)&&!pend.has(c.id))row.append(confirmBtn('rm','×',()=>sofort('weg',{was:'kommentar',id:c.id},()=>{S.comments=S.comments.filter(x=>x.id!==c.id)},{text:'Kommentar gelöscht'})));cm.append(row)});
-  $('d-form').hidden=!self;
+  $('d-form').hidden=!player(self);
 }
 function confirmBtn(cls,label,fn){let armed=false;const b=h('button',{class:cls,type:'button',text:label,'aria-label':'Löschen',onclick:()=>{if(!armed){armed=true;b.textContent='Wirklich?';setTimeout(()=>{armed=false;b.textContent=label},2500)}else fn()}});return b}
 function renderAll(){renderTop();renderList();if(!$('album').hidden)renderAlbum();renderDetail()}
@@ -886,7 +886,7 @@ function renderAdmin(){
     h('button',{class:'btn ghost',type:'button',text:'Link kopieren',onclick:()=>copyLink(p)}),
     confirmBtn('btn ghost','Neuer Link',()=>adminDo('neuerlink',{player:p.id},'Neuer Link erstellt, der alte gilt nicht mehr')),
     confirmBtn('btn ghost','Zurücksetzen',()=>adminDo('zuruecksetzen',{player:p.id},p.name+' zurückgesetzt ✓')))));
-  renderStile($('a-stile'));$('a-test').setAttribute('aria-checked',String(!!S.test));
+  renderStile($('a-stile'));$('a-testbox').hidden=!player(self);$('a-test').setAttribute('aria-checked',String(!!S.test));
   $('a-all').replaceChildren(confirmBtn('btn','Alle zurücksetzen',()=>adminDo('zuruecksetzen',{},'Alles zurückgesetzt ✓')),
     confirmBtn('btn ghost','Letztes Zurücksetzen rückgängig',()=>adminDo('wiederherstellen',{},'Wiederhergestellt ✓')));
 }
@@ -946,7 +946,7 @@ $('a-close').onclick=()=>$('adm').close();
 $('adm').addEventListener('click',e=>{if(e.target===$('adm'))$('adm').close()});
 
 // --- Selbst aktualisieren ---
-const VERSION='20270101171921';let upd=0;
+const VERSION='20270101213313';let upd=0;
 async function checkUpdate(){
   if(Date.now()-upd<20000)return;upd=Date.now();
   try{
