@@ -42,6 +42,10 @@ button{touch-action:manipulation}
   --sun:#FFC83D; --sun-ink:#2B2000;
   --c-a:#4CC38A; --c-b:#6EA8FF; --c-c:#FF8A5C; --c-d:#B794FF; --on-cat:#0E1613;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35); color-scheme:dark}
+:root[data-stil="kueste"]{--bg:#E9F0F7; --surface:#FFFFFF; --ink:#10233A; --muted:#566A80; --line:#CFDBE7; --sun:#FF8A66; --sun-ink:#3A1206; --c-a:#0B7285; --c-b:#3B5BDB; --c-c:#C2410C; --c-d:#8B3FA8; --on-cat:#FFFFFF;}
+@media (prefers-color-scheme:dark){:root[data-stil="kueste"]{--bg:#0B1420; --surface:#152233; --ink:#E6EEF7; --muted:#97A9BD; --line:#27394F; --sun:#FF9A7A; --sun-ink:#33100A; --c-a:#4CC4D6; --c-b:#8AA4FF; --c-c:#FFA06B; --c-d:#D79BEF; --on-cat:#0B1420; color-scheme:dark;}}
+:root[data-stil="beere"]{--bg:#F8EDF2; --surface:#FFFFFF; --ink:#2E1226; --muted:#775A6C; --line:#E8D2DD; --sun:#FF8FB3; --sun-ink:#3D0A20; --c-a:#A61E4D; --c-b:#6741D9; --c-c:#B45309; --c-d:#0F766E; --on-cat:#FFFFFF;}
+@media (prefers-color-scheme:dark){:root[data-stil="beere"]{--bg:#190E16; --surface:#271924; --ink:#F7E9F0; --muted:#BBA0B0; --line:#40293A; --sun:#FF9DBD; --sun-ink:#3D0A20; --c-a:#FF7FA8; --c-b:#B09AFF; --c-c:#FFB066; --c-d:#5FD0C0; --on-cat:#190E16; color-scheme:dark;}}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
 .wrap{max-width:1120px;margin:0 auto;padding-block:calc(20px + env(safe-area-inset-top,0px)) calc(56px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
@@ -158,6 +162,12 @@ dialog::backdrop{background:rgba(8,16,13,.55)}
 #key{position:fixed;inset:0;background:var(--bg);z-index:15;display:grid;place-items:center;padding:24px}
 #key form{width:min(380px,100%);display:flex;flex-direction:column;gap:14px}
 #key p{margin:0;color:var(--muted)}
+.av.img{background-size:cover;background-position:center;color:transparent}
+.stile{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stil{border:2px solid var(--line);background:none;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:8px;font-weight:600;font-size:.9rem;min-width:0}
+.stil[aria-pressed="true"]{border-color:var(--ink)}
+.stil i{display:flex;height:44px;border-radius:8px;overflow:hidden}.stil i b{flex:1!important}
+.pic{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.pic .av{width:72px;height:72px;font-size:36px}
 .pbtn[disabled]{color:inherit;cursor:default}
 .pbtn[aria-pressed="true"][disabled]{color:var(--on-cat)}
 @media (max-width:760px){
@@ -235,9 +245,20 @@ dialog::backdrop{background:rgba(8,16,13,.55)}
   <div class="hd"><h3 id="a-title">Verwaltung</h3><button class="x" id="a-close" aria-label="Schließen">×</button></div>
   <p class="pace" style="margin:0">Wähle auf der Startseite oben eine Person und setze oder entferne ihre Haken. In jedem Erlebnis kannst du alle Fotos und Kommentare löschen.</p>
   <div><h4>Personen</h4><div id="a-people" class="admp"></div></div>
+  <div><h4>Farbstil für alle</h4><div class="stile" id="a-stile"></div></div>
   <div><h4>Alles zurücksetzen</h4><p class="pace" style="margin:0 0 10px">Entfernt Haken, Fotos und Kommentare. Die Bilddateien bleiben in Drive.</p>
   <div class="people" id="a-all"></div></div>
 </div></dialog>
+
+<dialog id="prof" aria-labelledby="pr-title"><form class="dlg" id="pr-form">
+  <div class="hd"><h3 id="pr-title">Mein Profil</h3><button type="button" class="x" id="pr-close" aria-label="Schließen">×</button></div>
+  <div class="pic"><span id="pr-av"></span><div class="people">
+    <label class="btn ghost">Eigenes Bild<input type="file" id="pr-file" accept="image/*" hidden></label>
+    <button type="button" class="btn ghost" id="pr-nopic">Bild entfernen</button></div></div>
+  <div><h4>Name</h4><input class="field" id="pr-name" maxlength="24" autocomplete="off" aria-label="Name" required style="width:100%"></div>
+  <div><h4>Symbol</h4><div class="emo" id="pr-emo" role="group" aria-label="Symbol wählen"></div></div>
+  <button class="btn" id="pr-save" style="justify-content:center">Speichern</button>
+</form></dialog>
 
 <dialog id="lb"><img id="lb-img" alt=""></dialog>
 <canvas id="fx" popover="manual"></canvas>
@@ -263,6 +284,9 @@ const okId=s=>typeof s==='string'&&/^[\w.~:@+-]{1,200}$/.test(s);
 const fmt=t=>{try{return new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}catch(e){return''}};
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+const STILE={wald:['Wald','#EEF2EC','#F5B700','#18794E'],kueste:['Küste','#E9F0F7','#FF8A66','#3B5BDB'],beere:['Beere','#F8EDF2','#FF8FB3','#A61E4D']};
+function setStil(s){const r=document.documentElement;if(STILE[s]&&s!=='wald')r.dataset.stil=s;else delete r.dataset.stil;const c=getComputedStyle(r).getPropertyValue('--bg').trim();document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=c)}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>setStil(S.stil));
 const API='https://script.google.com/macros/s/AKfycbxlIPMwrqc5xsTBPcooYwc3-p-Gz_a55yrR1RYbeI40ANrFXpF8vKS5nPiQOpqprMAxzA/exec';
 const S={players:[],checks:new Map(),photos:[],comments:[]};
 let key='',self=null,me=null,filter='alle',openId=null,ready=false;
@@ -290,8 +314,8 @@ async function api(tun,daten){
   }finally{clearTimeout(t);if(!--running)$('sync').classList.remove('on')}
 }
 function apply(r){
-  self=r.ich;S.admin=!!r.admin;if(!me||!r.personen.some(p=>p.id===me))me=S.admin?(r.personen[0]||{}).id:self;
-  S.players=r.personen.map(p=>({id:p.id,name:p.name,emoji:p.emoji,color:/^#[0-9a-fA-F]{6}$/.test(p.color)?p.color:'#F5B700'}));
+  self=r.ich;S.admin=!!r.admin;S.stil=STILE[r.stil]?r.stil:'wald';setStil(S.stil);if(!me||!r.personen.some(p=>p.id===me))me=S.admin?(r.personen[0]||{}).id:self;
+  S.players=r.personen.map(p=>({id:p.id,name:p.name,emoji:p.emoji,bild:p.bild||'',color:/^#[0-9a-fA-F]{6}$/.test(p.color)?p.color:'#F5B700'}));
   S.checks=new Map(r.haken.map(c=>[ck(c.item,c.player),{at:c.at}]));
   S.photos=r.fotos.map(p=>({...p,asset:p.id}));S.comments=r.kommentare;ready=true;
 }
@@ -337,17 +361,18 @@ const meP=()=>player(me);
 const ck=(item,pid)=>item+'_'+pid;
 const doneBy=item=>S.players.filter(p=>S.checks.has(ck(item,p.id)));
 const countOf=pid=>ITEMS.reduce((a,i)=>a+(S.checks.has(ck(i.id,pid))?1:0),0);
-function avatar(p){return h('span',{class:'av',style:'--pc:'+(p?p.color:'var(--line)'),text:p?p.emoji:'?',title:p?p.name:''})}
+function avatar(p){const u=p&&p.bild?blobUrl(p.bild):'';return h('span',{class:'av'+(u?' img':''),style:'--pc:'+(p?p.color:'var(--line)')+(u?';background-image:url("'+u+'")':''),text:p?p.emoji:'?',title:p?p.name:''})}
 function week(){const d=new Date(),y=d.getFullYear();if(y<2027)return 0;if(y>2027)return 52;const doy=Math.floor((d-new Date(2027,0,1))/864e5);return Math.min(52,Math.floor(doy/7)+1)}
 
 function renderTop(){
   const p=meP(),n=p?countOf(p.id):0,w=week();
-  $('p-who').textContent=p?p.emoji+' '+p.name:'Lade euren Stand …';
+  $('p-who').textContent=p?(p.bild?'':p.emoji+' ')+p.name:'Lade euren Stand …';
   $('p-n').textContent=n;$('p-bar').style.width=(n/TOTAL*100)+'%';
   const pm=$('p-pace');pm.hidden=!w;pm.style.left='calc('+(w/TOTAL*100)+'% - 1px)';
   $('p-pace-tx').textContent=w?('Woche '+w+' von 52 – bei einem Erlebnis pro Woche wärst du bei '+w+'.').replace('wärst du',p&&p.id!==self?'wäre '+p.name:'wärst du'):'Los geht es am 1. Januar 2027.';
   const box=$('players');box.replaceChildren();
   S.players.forEach(pl=>box.append(h('button',{class:'chip','aria-pressed':String(pl.id===me),onclick:()=>{me=pl.id;renderAll()}},avatar(pl),h('span',{text:pl.name}),h('span',{class:'n',text:countOf(pl.id)+'/'+TOTAL}))));
+  if(self&&!S.admin)box.append(h('button',{class:'chip add',text:'✏️ Mein Profil',onclick:()=>openProfil(self)}));
   if(S.admin)box.append(h('button',{class:'chip add',text:'🛠️ Verwaltung',onclick:openAdmin}));
 }
 function latestPhoto(item){let b=null;for(const p of S.photos)if(p.item===item&&(!b||p.at>b.at))b=p;return b}
@@ -478,14 +503,42 @@ function confetti(x,y){
     requestAnimationFrame(step)})(t0);
 }
 
+// --- Profil ---
+const EMO=['🦊','🐻','🦉','🐸','🦁','🐙','🦄','🐢','🐝','🦋','🚀','⛰️','🌻','🌈','⚡','🍀','🎈','⭐'];
+let P=null;
+function openProfil(id){const p=player(id);if(!p)return;P={id,emoji:p.emoji,color:p.color,bild:p.bild,neu:null,weg:false};$('pr-title').textContent=id===self?'Mein Profil':'Profil von '+p.name;$('pr-name').value=p.name;renderProfil();$('prof').showModal()}
+function renderProfil(){
+  const u=P.neu?P.neuUrl:P.bild&&!P.weg?blobUrl(P.bild):'';
+  $('pr-av').replaceChildren(h('span',{class:'av'+(u?' img':''),style:'--pc:'+P.color+(u?';background-image:url("'+u+'")':''),text:P.emoji}));
+  $('pr-nopic').hidden=!(P.neu||P.bild&&!P.weg);
+  const l=EMO.includes(P.emoji)?EMO:[P.emoji,...EMO];
+  $('pr-emo').replaceChildren(...l.map(m=>h('button',{type:'button',text:m,'aria-pressed':String(m===P.emoji),onclick:()=>{P.emoji=m;renderProfil()}})));
+}
+async function square(file){
+  const b=await shrink(file,900,.9),i=await createImageBitmap(b),s=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=256;
+  c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,256,256);return new Promise((r,j)=>c.toBlob(x=>x?r(x):j(new Error('blob')),'image/jpeg',.85));
+}
+$('pr-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!P)return;const sb=$('pr-save');sb.disabled=true;sb.textContent='Bild wird geladen …';try{const b=await square(f);P.neu=b;P.neuUrl=URL.createObjectURL(b);P.weg=false;renderProfil()}catch(x){toast('Dieses Bildformat kann ich nicht lesen.')}sb.disabled=false;sb.textContent='Speichern'});
+$('pr-nopic').onclick=()=>{P.neu=null;P.weg=true;renderProfil()};
+$('pr-close').onclick=()=>$('prof').close();
+$('prof').addEventListener('click',e=>{if(e.target===$('prof'))$('prof').close()});
+$('pr-form').addEventListener('submit',async e=>{
+  e.preventDefault();const name=$('pr-name').value.trim();if(!name||!P)return;
+  const b=$('pr-save');b.disabled=true;b.textContent='Speichere …';
+  try{await change('profil',{player:P.id,name,emoji:P.emoji,bild:P.neu?await toB64(P.neu):null,bildweg:P.weg});$('prof').close();toast('Profil gespeichert ✓');if($('adm').open)renderAdmin()}catch(x){fail(x)}
+  b.disabled=false;b.textContent='Speichern';
+});
+
 // --- Verwaltung ---
 async function adminDo(tun,daten,text){try{await change(tun,daten);toast(text);renderAdmin()}catch(e){fail(e)}}
 function renderAdmin(){
   const box=$('a-people');box.replaceChildren();
   S.players.forEach(p=>box.append(h('div',null,h('b',{text:p.emoji+' '+p.name+' · '+countOf(p.id)+'/'+TOTAL}),
+    h('button',{class:'btn ghost',type:'button',text:'Name und Bild',onclick:()=>openProfil(p.id)}),
     h('button',{class:'btn ghost',type:'button',text:'Link kopieren',onclick:()=>copyLink(p)}),
     confirmBtn('btn ghost','Neuer Link',()=>adminDo('neuerlink',{player:p.id},'Neuer Link erstellt, der alte gilt nicht mehr')),
     confirmBtn('btn ghost','Zurücksetzen',()=>adminDo('zuruecksetzen',{player:p.id},p.name+' zurückgesetzt ✓')))));
+  $('a-stile').replaceChildren(...Object.entries(STILE).map(([k,[n,...f]])=>h('button',{class:'stil',type:'button','aria-pressed':String(S.stil===k),onclick:()=>{setStil(k);change('stil',{stil:k}).then(()=>{toast('Farbstil „'+n+'“ gilt jetzt für alle ✓');renderAdmin()}).catch(e=>{setStil(S.stil);fail(e)})}},h('i',null,...f.map(c=>h('b',{style:'background:'+c}))),h('span',{text:n}))));
   $('a-all').replaceChildren(confirmBtn('btn','Alle zurücksetzen',()=>adminDo('zuruecksetzen',{},'Alles zurückgesetzt ✓')),
     confirmBtn('btn ghost','Letztes Zurücksetzen rückgängig',()=>adminDo('wiederherstellen',{},'Wiederhergestellt ✓')));
 }
