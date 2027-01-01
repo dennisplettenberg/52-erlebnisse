@@ -434,6 +434,7 @@ const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.
 const STILE={wald:['Wald','#EEF2EC','#F5B700','#18794E'],kueste:['Küste','#E9F0F7','#FF8A66','#3B5BDB'],beere:['Beere','#F8EDF2','#FF8FB3','#A61E4D']};
 function setStil(s){const r=document.documentElement;if(STILE[s]&&s!=='wald')r.dataset.stil=s;else delete r.dataset.stil;const c=getComputedStyle(r).getPropertyValue('--bg').trim();document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=c)}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>setStil(S.stil));
+const LIVE='wss://cvnkvdmcfvjrzkhgwrjg.supabase.co/realtime/v1/websocket';
 const API='https://cvnkvdmcfvjrzkhgwrjg.supabase.co/rest/v1/rpc/api',APIKEY='sb_publishable_sQiBvwX_vp7DMBAY89krzQ_1Ybpwt80';
 const S={players:[],checks:new Map(),photos:[],comments:[],rx:[]};
 const opt=new Map(),pend=new Set();let lastR=null,kette=Promise.resolve(),rxOpen=null;
@@ -490,9 +491,46 @@ function sofort(tun,daten,zeigen,o={}){
 }
 async function refresh(){
   if(!key||pending||refresh.on)return;refresh.on=true;const n=seq;
-  try{const r=await api('stand');if(n===seq&&!pending)take(r);note('')}
+  try{const r=await api('stand');if(n===seq&&!pending){const alt=frisch?lastR:null;take(r);frisch=true;if(alt)neues(alt,r);live()}note('')}
   catch(e){if(e.code==='schluessel')askKey();else note(ready?'Keine Verbindung. Du siehst den letzten Stand.':'Keine Verbindung. Sobald du wieder Netz hast, geht es weiter.')}
   finally{refresh.on=false}
+}
+
+// --- Live: Die Datenbank meldet nur "es gibt etwas Neues", den Stand holt die App dann selbst ---
+let frisch=false,ws=null,wsT=0,wsH=0,wsN=0;
+const nr=i=>Number(String(i).slice(1));
+function neues(alt,r){
+  if(document.hidden)return;
+  const fremd=(a,b,id)=>{const da=new Set(a.map(id));return b.filter(x=>x.player!==r.ich&&!da.has(id(x)))};
+  const wer=x=>(r.personen.find(p=>p.id===x.player)||{}).name||'Jemand';
+  const hk=fremd(alt.haken,r.haken,x=>x.item+x.player),f=fremd(alt.fotos,r.fotos,x=>x.id),k=fremd(alt.kommentare,r.kommentare,x=>x.id);
+  if(hk.length)toast(hk.length===1?wer(hk[0])+' hat Nr. '+nr(hk[0].item)+' geschafft 🎉':hk.length+' neue Haken 🎉');
+  else if(f.length)toast(f.length===1?wer(f[0])+' hat ein Foto zu Nr. '+nr(f[0].item)+' hochgeladen':f.length+' neue Fotos');
+  else if(k.length)toast(k.length===1?wer(k[0])+' hat Nr. '+nr(k[0].item)+' kommentiert':k.length+' neue Kommentare');
+}
+function stups(){clearTimeout(stups.t);stups.t=setTimeout(()=>{if(pending||refresh.on)stups();else refresh()},250)}
+function liveAus(){clearInterval(wsH);clearTimeout(wsT);const w=ws;ws=null;if(w){w.onclose=w.onmessage=null;try{w.close()}catch(e){}}}
+function live(){
+  const kanal=lastR&&lastR.kanal;if(ws||!key||!kanal||document.hidden||!window.WebSocket)return;
+  clearTimeout(wsT);
+  let w,offen=null,ref=1;const thema='realtime:'+kanal;
+  const sag=(topic,event,payload)=>w.send(JSON.stringify({topic,event,payload,ref:String(++ref),join_ref:'1'}));
+  const neu=()=>{if(ws!==w)return;liveAus();wsT=setTimeout(live,Math.min(60000,2000*2**wsN++))};
+  try{w=new WebSocket(LIVE+'?apikey='+APIKEY+'&vsn=1.0.0')}catch(e){return}
+  ws=w;
+  w.onopen=()=>{
+    sag(thema,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[],private:false}});
+    wsH=setInterval(()=>{if(offen){neu();return}sag('phoenix','heartbeat',{});offen=String(ref)},25000);
+  };
+  w.onmessage=e=>{
+    let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.event==='phx_reply'&&m.topic==='phoenix'){if(m.ref===offen)offen=null}
+    else if(m.topic!==thema)return;
+    else if(m.event==='phx_reply'){if(m.payload&&m.payload.status==='ok'){wsN=0;stups()}else neu()}
+    else if(m.event==='broadcast')stups();
+    else if(m.event==='phx_error'||m.event==='phx_close')neu();
+  };
+  w.onclose=neu;
 }
 
 // --- Bilder: einmal laden, dann vom Gerät ---
@@ -946,7 +984,7 @@ $('a-close').onclick=()=>$('adm').close();
 $('adm').addEventListener('click',e=>{if(e.target===$('adm'))$('adm').close()});
 
 // --- Selbst aktualisieren ---
-const VERSION='20270101220328';let upd=0;
+const VERSION='20270101222054';let upd=0;
 async function checkUpdate(){
   if(Date.now()-upd<20000)return;upd=Date.now();
   try{
@@ -965,7 +1003,8 @@ function askKey(){key='';ls.set('schluessel','');$('key').hidden=false}
 function start(){
   const neu=readKey(location.hash)||ls.get('schluessel')||'';
   if(!neu){askKey();return}
-  if(neu!==ls.get('schluessel')){ls.set('stand','');last=''}
+  if(neu!==ls.get('schluessel')){ls.set('stand','');last='';lastR=null}
+  if(neu!==key){frisch=false;liveAus()}
   key=neu;ls.set('schluessel',key);$('key').hidden=true;
   if(readKey(location.hash)!==key)history.replaceState(null,'','#k='+key);
   try{const j=ls.get('stand');if(j){lastR=JSON.parse(j);apply(lastR);last=j}}catch(e){}
@@ -973,7 +1012,7 @@ function start(){
 }
 $('kform').addEventListener('submit',e=>{e.preventDefault();const k=readKey($('kin').value.trim())||readKey('#'+$('kin').value.split('#')[1]);if(!k){toast('Das ist kein gültiger Link.');return}history.replaceState(null,'','#k='+k);start()});
 addEventListener('hashchange',start);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();checkUpdate()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){liveAus();return}wsN=0;refresh();live();checkUpdate()});
 addEventListener('online',refresh);
 setInterval(()=>{if(!document.hidden){refresh();checkUpdate()}},45000);
 start();
