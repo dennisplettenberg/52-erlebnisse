@@ -26,7 +26,7 @@ button{touch-action:manipulation}
 :root{
   --bg:#EEF2EC; --surface:#FFFFFF; --ink:#14261F; --muted:#5B6B63; --line:#D5DDD4;
   --sun:#F5B700; --sun-ink:#3A2B00;
-  --c-a:#18794E; --c-b:#2563C9; --c-c:#D9481C; --c-d:#7C3AED; --on-cat:#FFFFFF;
+  --c-a:#18794E; --c-b:#2563C9; --c-c:#C8431B; --c-d:#7C3AED; --on-cat:#FFFFFF;
   --paper:#FBFBF7; --paper-ink:#26302B; --on-photo:#FFFFFF; --scrim:rgba(8,16,13,.62);
   --shadow:0 1px 2px rgba(20,38,31,.08),0 6px 18px rgba(20,38,31,.08);
   --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
@@ -83,7 +83,8 @@ h1 em{font-style:normal;background:var(--sun);color:var(--sun-ink);padding:0 .18
 .cat .cnt{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
 .tile{position:relative;min-height:156px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;display:flex;transition:transform .18s}
-.tile:hover{transform:translateY(-2px)}
+@media (hover:hover){.tile:hover{transform:translateY(-2px)}}
+.tile:active{transform:scale(.98)}
 .tile.done{background:color-mix(in srgb,var(--cat) 13%,var(--surface));border-color:color-mix(in srgb,var(--cat) 45%,var(--line))}
 .tile .open{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;gap:6px;padding:12px 12px 10px;min-width:0;box-sizing:border-box}
 .tile .open:focus-visible{outline:3px solid var(--sun);outline-offset:-3px;border-radius:16px}
@@ -179,6 +180,41 @@ dialog::backdrop{background:rgba(8,16,13,.55)}
 .dates:empty{display:none}
 .dat{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)}
 .dat .field{flex:0 1 190px;padding:6px 10px;color:var(--ink)}
+.stand{display:flex;flex-direction:column;gap:14px}
+.srow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;row-gap:8px;border-radius:12px}
+button.srow{cursor:pointer;padding:8px;margin:-8px}
+button.srow[aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+button.srow:focus-visible{outline:3px solid var(--sun)}
+.srow .av{width:36px;height:36px;font-size:18px}
+.sname{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.snum{font-variant-numeric:tabular-nums;white-space:nowrap}
+.snum b{font-family:var(--display);font-weight:800;font-size:1.6rem;letter-spacing:-.02em}
+.snum small{color:var(--muted);font-size:.85rem}
+.srow .bar{grid-column:1/-1;display:block}
+.prog .players:empty,.prog .pace:empty{display:none}
+.who{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:7px}
+.who .tick{position:relative;top:auto;right:auto;flex:none}
+.tick::after,.x::after{content:"";position:absolute;inset:-6px}
+.x{position:relative}
+.tick.on,.tile.done .tick.on{border:0;background:none}
+.tick .av{width:36px;height:36px;font-size:18px}
+.done{position:relative;display:inline-flex;flex:none}
+.done .av{width:30px;height:30px;font-size:15px}
+.bdg{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:var(--cat);display:grid;place-items:center;box-shadow:0 0 0 2px var(--surface)}
+.tick .bdg svg,.done .bdg svg{width:10px;height:10px;fill:none;stroke:var(--on-cat);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:1}
+.tile .meta span{margin-left:0}
+.btn,.chip,.pbtn,.seg button,.rx button,.stil,.emo button{transition:transform .1s ease-out}
+.btn:active,.chip:active,.pbtn:active,.seg button:active,.rx button:active,.stil:active,.emo button:active{transform:scale(.96)}
+.seg button{min-height:40px}
+.rx button{min-height:32px}
+.cm .c .rm{min-width:44px;min-height:44px;margin:-10px -10px 0 auto;font-size:1.1rem}
+.del{padding:6px 10px;font-size:.78rem}
+.grabz{display:none}
+@media (max-width:760px){
+  .lede{display:none}
+  .grabz{display:flex;justify-content:center;position:sticky;top:0;z-index:3;margin:-20px -20px -10px;padding:9px 0 12px;background:var(--surface);touch-action:none;cursor:grab;border-radius:22px 22px 0 0}
+  .grabz i{width:36px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 26%,transparent)}
+}
 .pbtn[disabled]{color:inherit;cursor:default}
 .pbtn[aria-pressed="true"][disabled]{color:var(--on-cat)}
 @media (max-width:760px){
@@ -200,15 +236,13 @@ dialog::backdrop{background:rgba(8,16,13,.55)}
       <h1>52 Erlebnisse <em>2027</em></h1>
       <p class="lede">Ein Jahr, 52 kleine und große Abenteuer. Abhaken, Foto dazu, und schauen, wie weit die anderen sind.</p>
     </div>
-    <div class="prog" aria-live="polite">
-      <div class="who" id="p-who">&nbsp;</div>
-      <div class="big"><span id="p-n">0</span> <small>von 52</small></div>
-      <div class="bar"><i id="p-bar" style="width:0"></i><b id="p-pace" hidden></b></div>
+    <div class="prog">
+      <div class="stand" id="stand" aria-live="polite"></div>
       <div class="pace" id="p-pace-tx"></div>
+      <div class="players" id="players"></div>
     </div>
   </section>
 
-  <div class="players" id="players"></div>
   <div class="note" id="note" hidden></div>
 
   <div class="bar-row">
@@ -229,6 +263,7 @@ dialog::backdrop{background:rgba(8,16,13,.55)}
 
 <dialog id="detail" aria-labelledby="d-title">
   <div class="dlg">
+    <div class="grabz" id="d-grab" aria-hidden="true"><i></i></div>
     <div class="hd"><span class="no" id="d-no"></span>
       <div style="flex:1;min-width:0"><div class="catname" id="d-cat"></div><h3 id="d-title"></h3></div>
       <button class="x" id="d-close" aria-label="Schließen">×</button></div>
@@ -392,16 +427,22 @@ function avatar(p){const u=p&&p.bild?blobUrl(p.bild):'';return h('span',{class:'
 function week(){const d=new Date(),y=d.getFullYear();if(y<2027)return 0;if(y>2027)return 52;const doy=Math.floor((d-new Date(2027,0,1))/864e5);return Math.min(52,Math.floor(doy/7)+1)}
 
 function renderTop(){
-  const p=meP(),n=p?countOf(p.id):0,w=week();
-  $('p-who').textContent=p?(p.bild?'':p.emoji+' ')+p.name:'Lade euren Stand …';
-  $('p-n').textContent=n;$('p-bar').style.width=(n/TOTAL*100)+'%';
-  const pm=$('p-pace');pm.hidden=!w;pm.style.left='calc('+(w/TOTAL*100)+'% - 1px)';
-  $('p-pace-tx').textContent=w?('Woche '+w+' von 52 – bei einem Erlebnis pro Woche wärst du bei '+w+'.').replace('wärst du',p&&p.id!==self?'wäre '+p.name:'wärst du'):'Los geht es am 1. Januar 2027.';
-  const box=$('players');box.replaceChildren();
-  S.players.forEach(pl=>box.append(h('button',{class:'chip','aria-pressed':String(pl.id===me),onclick:()=>{me=pl.id;renderAll()}},avatar(pl),h('span',{text:pl.name}),h('span',{class:'n',text:countOf(pl.id)+'/'+TOTAL}))));
-  if(self&&!S.admin)box.append(h('button',{class:'chip add',text:'✏️ Mein Profil',onclick:()=>openProfil(self)}));
-  if(S.admin)box.append(h('button',{class:'chip add',text:'🛠️ Verwaltung',onclick:openAdmin}));
+  const w=week(),box=$('stand');box.replaceChildren();
+  if(!S.players.length)box.append(h('div',{class:'pace',text:'Lade euren Stand …'}));
+  S.players.forEach(pl=>{
+    const n=countOf(pl.id),ich=pl.id===self;
+    // nur in der Verwaltung wählbar: für wen Haken gesetzt werden
+    box.append(h(S.admin?'button':'div',{class:'srow',type:S.admin?'button':null,'aria-pressed':S.admin?String(pl.id===me):null,onclick:S.admin?()=>{me=pl.id;renderAll()}:null},
+      avatar(pl),h('span',{class:'sname',text:pl.name+(ich?' (du)':'')}),
+      h('span',{class:'snum'},h('b',{text:String(n)}),h('small',{text:' von '+TOTAL})),
+      h('span',{class:'bar',role:'progressbar','aria-label':'Fortschritt von '+pl.name,'aria-valuemin':'0','aria-valuemax':String(TOTAL),'aria-valuenow':String(n)},
+        h('i',{style:'width:'+(n/TOTAL*100)+'%;background:'+pl.color}),w?h('b',{style:'left:calc('+(w/TOTAL*100)+'% - 1px)'}):null)))});
+  $('p-pace-tx').textContent=!S.players.length?'':w?'Woche '+w+' von 52. Der Strich zeigt ein Erlebnis pro Woche.':'Los geht es am 1. Januar 2027.';
+  const b=$('players');b.replaceChildren();
+  if(self&&!S.admin)b.append(h('button',{class:'chip add',text:'✏️ Mein Profil',onclick:()=>openProfil(self)}));
+  if(S.admin)b.append(h('button',{class:'chip add',text:'🛠️ Verwaltung',onclick:openAdmin}));
 }
+function bdg(){const b=h('span',{class:'bdg'});b.innerHTML=CHECK;return b}
 function latestPhoto(item){let b=null;for(const p of S.photos)if(p.item===item&&(!b||p.at>b.at))b=p;return b}
 function renderList(){
   const root=$('list');root.replaceChildren();let shown=0;
@@ -414,10 +455,15 @@ function renderList(){
       const d=me&&S.checks.has(ck(i.id,me)),ph=latestPhoto(i.id),pu=ph?blobUrl(ph.asset):'',by=doneBy(i.id),nc=S.comments.filter(x=>x.item===i.id).length;
       const t=h('article',{class:'tile'+(d?' done':'')+(pu?' has-photo':ph?' wait':'')+(justPopped.has(i.id)?' pop':'')});
       if(pu)t.style.backgroundImage='url("'+pu+'")';
-      const meta=h('div',{class:'meta'});by.slice(0,5).forEach(p=>meta.append(avatar(p)));
+      const meta=h('div',{class:'meta'});
       if(nc)meta.append(h('span',{text:nc+(nc===1?' Kommentar':' Kommentare')}));
       t.append(h('button',{class:'open','aria-label':i.n+': '+i.text,onclick:()=>openDetail(i.id)},h('span',{class:'no',text:String(i.n).padStart(2,'0')}),h('span',{class:'tx',text:i.text}),meta));
-      const tk=h('button',{class:'tick','aria-pressed':String(!!d),'aria-label':d?'Haken entfernen':'Als geschafft abhaken',onclick:e=>toggle(i.id,me,e)});tk.innerHTML=CHECK;t.append(tk);
+      const who=h('div',{class:'who'}),mp=meP();
+      // wer es geschafft hat, steht mit Bild und Haken auf der Karte; das eigene Bild ist zugleich der Knopf
+      by.filter(p=>p.id!==me).forEach(p=>who.append(h('span',{class:'done',role:'img','aria-label':p.name+' hat es geschafft'},avatar(p),bdg())));
+      const tk=h('button',{class:'tick'+(d&&mp?' on':''),'aria-pressed':String(!!d),'aria-label':d?'Haken entfernen':'Als geschafft abhaken',onclick:e=>toggle(i.id,me,e)});
+      if(d&&mp)tk.append(avatar(mp),bdg());else tk.innerHTML=CHECK;
+      who.append(tk);t.append(who);
       g.append(t);
     });
     const sec=h('section',{class:'cat',style:'--cat:var(--c-'+c.k+')'},h('header',null,h('h2',{text:c.name}),h('span',{class:'cnt',text:(me?mine.length+' von ':'')+items.length})),g);
@@ -557,6 +603,37 @@ function confetti(x,y){
     requestAnimationFrame(step)})(t0);
 }
 
+// --- Blatt am Griff nach unten ziehen zum Schließen (Telefon) ---
+(function(){
+  const d=$('detail'),z=$('d-grab');let y=0,y0=0,hist=[],on=false,raf=0;
+  const set=v=>{y=v;d.style.transform=v?'translateY('+v+'px)':''};
+  // kritisch gedämpfte Feder: startet am aktuellen Ort mit der Geschwindigkeit des Fingers, jederzeit wieder greifbar
+  function feder(ziel,v,fertig){
+    cancelAnimationFrame(raf);
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches){set(ziel);fertig&&fertig();return}
+    const w=2*Math.PI/.35;let x=y-ziel,t0=performance.now();
+    raf=requestAnimationFrame(function schritt(t){
+      const dt=Math.min(.032,(t-t0)/1000);t0=t;v+=(-2*w*v-w*w*x)*dt;x+=v*dt;
+      if(Math.abs(x)<.5&&Math.abs(v)<8){set(ziel);fertig&&fertig();return}
+      set(ziel+x);raf=requestAnimationFrame(schritt)});
+  }
+  z.addEventListener('pointerdown',e=>{cancelAnimationFrame(raf);on=true;y0=e.clientY-y;hist=[[e.timeStamp,e.clientY]];try{z.setPointerCapture(e.pointerId)}catch(x){}});
+  z.addEventListener('pointermove',e=>{
+    if(!on)return;let v=e.clientY-y0;const hh=d.offsetHeight||600;
+    if(v<0)v=-(-v*hh*.55)/(hh+.55*-v);   // nach oben nur mit Widerstand
+    set(v);hist.push([e.timeStamp,e.clientY]);if(hist.length>5)hist.shift()});
+  const ende=e=>{
+    if(!on)return;on=false;const a=hist[0],b=hist[hist.length-1];
+    // ruht der Finger vor dem Loslassen, zählt kein alter Schwung mehr
+    const v=b[0]>a[0]&&e.timeStamp-b[0]<80?(b[1]-a[1])/(b[0]-a[0])*1000:0;
+    // dorthin, wohin der Schwung trägt: mehr als das halbe Blatt schließt
+    const hh=d.offsetHeight||600,traegt=y+v/1000*.998/(1-.998);
+    if(traegt>hh*.5)feder(hh+40,v,()=>{d.close();set(0)});else feder(0,v);
+  };
+  z.addEventListener('pointerup',ende);z.addEventListener('pointercancel',ende);
+  d.addEventListener('close',()=>{cancelAnimationFrame(raf);set(0)});
+})();
+
 // --- Profil ---
 const EMO=['🦊','🐻','🦉','🐸','🦁','🐙','🦄','🐢','🐝','🦋','🚀','⛰️','🌻','🌈','⚡','🍀','🎈','⭐'];
 let P=null;
@@ -610,7 +687,7 @@ $('a-close').onclick=()=>$('adm').close();
 $('adm').addEventListener('click',e=>{if(e.target===$('adm'))$('adm').close()});
 
 // --- Selbst aktualisieren ---
-const VERSION='20270101161925';let upd=0;
+const VERSION='20270101163731';let upd=0;
 async function checkUpdate(){
   if(Date.now()-upd<20000)return;upd=Date.now();
   try{
